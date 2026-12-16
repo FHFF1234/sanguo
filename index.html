@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>三国游历大闯关 · 精绘古今地图版</title>
+<title>三国游历大闯关 · 本地语音版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -189,12 +189,6 @@ section{margin-top:20px}
 .read-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .is-reading{outline:3px solid var(--gold)!important;outline-offset:2px}
 
-/* Voice Picker List */
-.voice-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin:10px 0}
-.voice-item{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card2);text-align:left;font-size:14px;font-weight:700;color:var(--ink)}
-.voice-item.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
-.voice-tag{font-size:11px;background:var(--gold);color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px}
-
 /* Modal & Toast & Confetti */
 .modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:16px}
 .modal-mask.open{display:flex}
@@ -213,17 +207,16 @@ section{margin-top:20px}
   <div class="topbar">
     <div class="rank-badge" id="rankBadge">🎖️ 军功：小校尉</div>
     <div class="top-actions">
-      <button type="button" class="parent-btn" onclick="openVoiceModal()">🎙️ 切换语速/音色</button>
       <button type="button" class="parent-btn" onclick="openParentModal()">📖 家长指南</button>
     </div>
   </div>
 
   <div class="hero">
-    <span class="kicker">三年级三国时空地图 · 语音伴读版</span>
+    <span class="kicker">三年级三国时空地图 · 本地真人语音版</span>
     <h1>三国游历大闯关</h1>
     <p id="heroIntro">小探险家你好！在古代三国和现代中国之间自由穿越，直接点击中国地图上的8大关卡城池，集齐传奇武将卡！</p>
     <div class="hero-actions">
-      <button type="button" class="read-btn" style="background:#fff;color:#183E34" onclick="toggleRead(this,'heroIntro')" aria-pressed="false">🔊 <span class="read-label">读给我听</span></button>
+      <button type="button" class="read-btn" style="background:#fff;color:#183E34" onclick="playClip(this,'heroIntro','hero')" aria-pressed="false">🔊 <span class="read-label">读给我听</span></button>
       <button type="button" class="btn btn-gold" id="continueBtn" style="padding:8px 16px;font-size:14px;min-height:40px">出发闯第1关 ▶</button>
     </div>
     <div class="hero-stats">
@@ -248,7 +241,6 @@ section{margin-top:20px}
         <button type="button" class="zoom-btn" id="btnZoomCenter" onclick="toggleMapZoom()">🔍 放大中原战区</button>
       </div>
 
-      <!-- Detailed Illustrated China Map SVG (600 x 440 coordinate space) -->
       <div class="world-stage" id="worldStage">
         <span class="era-badge-float" id="eraBadgeText">约1800年前 · 东汉末年三国时期</span>
         <span class="map-tip-float">👆 点地图上的城池查看，再点一次直接闯关</span>
@@ -273,40 +265,31 @@ section{margin-top:20px}
             </clipPath>
           </defs>
 
-          <!-- Decorative Compass Rose in South China Sea -->
           <g transform="translate(505,365)" opacity="0.55">
             <circle cx="0" cy="0" r="18" fill="none" stroke="#4A7A9B" stroke-width="1" stroke-dasharray="2 2"/>
             <polygon points="0,-15 3,-3 15,0 3,3 0,15 -3,3 -15,0 -3,-3" fill="#4A7A9B"/>
             <text x="0" y="-19" text-anchor="middle" font-size="8" font-weight="900" fill="#2B5B84">北</text>
           </g>
 
-          <!-- Realistic China Mainland Silhouette -->
           <path id="chinaMainland" d="M 455 28 L 485 35 L 512 24 L 542 48 L 526 78 L 498 92 L 492 118 L 468 126 L 444 114 L 424 128 L 434 146 L 456 144 L 482 148 L 464 166 L 442 172 L 446 196 L 462 216 L 478 238 L 486 254 L 474 264 L 484 284 L 472 312 L 448 338 L 414 358 L 382 366 L 364 382 L 352 372 L 328 368 L 302 356 L 284 374 L 266 368 L 258 346 L 232 342 L 212 318 L 178 308 L 146 286 L 106 274 L 74 246 L 54 214 L 56 184 L 84 164 L 116 168 L 144 144 L 176 126 L 214 134 L 244 148 L 282 144 L 318 128 L 354 102 L 388 94 L 414 68 L 434 42 Z" fill="url(#landAncientGrad)" stroke="#9C8A6B" stroke-width="2.2" filter="url(#landShadow)"/>
 
-          <!-- Hainan Island & Taiwan Island -->
           <path d="M 358 392 Q 372 388 376 398 Q 370 408 356 404 Z" fill="url(#landAncientGrad)" stroke="#9C8A6B" stroke-width="1.8"/>
           <path d="M 494 316 Q 503 314 504 332 Q 498 346 491 338 Q 489 324 494 316 Z" fill="url(#landAncientGrad)" stroke="#9C8A6B" stroke-width="1.8"/>
 
-          <!-- Clipped Interior: Territories, Mountains, Rivers -->
           <g clip-path="url(#chinaClip)">
-            <!-- Layer A: Ancient Three Kingdoms Territories (Soft Watercolor Regions) -->
             <g id="layerAncient">
-              <!-- Wei (North) -->
               <path d="M 240 130 L 460 110 L 470 218 L 325 224 L 275 200 Z" fill="rgba(43,91,132,0.16)"/>
               <path d="M 275 200 L 325 224 L 470 218" fill="none" stroke="rgba(43,91,132,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
               <text x="365" y="156" font-size="15" font-weight="900" fill="#2B5B84" opacity="0.82">魏 · 曹操</text>
 
-              <!-- Shu Han (Southwest) -->
               <path d="M 215 215 L 325 224 L 320 355 L 220 345 Z" fill="rgba(25,115,98,0.16)"/>
               <path d="M 325 224 L 320 355" fill="none" stroke="rgba(25,115,98,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
               <text x="242" y="302" font-size="15" font-weight="900" fill="#197362" opacity="0.82">蜀汉 · 刘备</text>
 
-              <!-- Eastern Wu (Southeast) -->
               <path d="M 325 224 L 485 218 L 485 365 L 320 355 Z" fill="rgba(200,58,43,0.14)"/>
               <text x="398" y="306" font-size="15" font-weight="900" fill="#C83A2B" opacity="0.82">东吴 · 孙权</text>
             </g>
 
-            <!-- Layer B: Modern Provinces Overlay -->
             <g id="layerModern" style="display:none">
               <path d="M 392 115 L 436 112 L 438 158 L 395 162 Z" fill="rgba(25,115,98,0.08)" stroke="rgba(25,115,98,0.28)" stroke-width="1"/>
               <text x="416" y="128" text-anchor="middle" font-size="10.5" font-weight="900" fill="#197362">河北省</text>
@@ -327,14 +310,12 @@ section{margin-top:20px}
               <text x="378" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#636B67">湖南省</text>
             </g>
 
-            <!-- Hand-drawn Mountain Range Accents (Qinling / Bashan / Taihang) -->
             <g stroke="#B8A686" stroke-width="1.4" fill="none" opacity="0.55" stroke-linecap="round">
               <path d="M 295 212 L 302 203 L 309 212 M 312 214 L 319 205 L 326 214 M 329 212 L 336 204 L 343 212"/>
               <path d="M 145 235 L 155 222 L 165 235 M 168 238 L 178 224 L 188 238"/>
               <path d="M 382 142 L 388 134 L 394 142 M 378 156 L 384 148 L 390 156"/>
             </g>
 
-            <!-- Yellow River (黄河) & Yangtze River (长江) -->
             <path d="M 215 188 Q 268 195 286 164 Q 302 138 332 142 Q 352 145 354 182 Q 388 184 446 154" fill="none" stroke="#4D94D4" stroke-width="3.2" opacity="0.78" stroke-linecap="round"/>
             <text x="312" y="136" font-size="10" fill="#2B6CB0" font-weight="900">黄河</text>
 
@@ -342,18 +323,12 @@ section{margin-top:20px}
             <text x="322" y="278" font-size="10" fill="#2B6CB0" font-weight="900">长江</text>
           </g>
 
-          <!-- Marching Route Path Connecting All 8 Stages -->
           <g id="routeLinesLayer"></g>
-
-          <!-- 8 Interactive Stage Badges Directly on Map -->
           <g id="worldNodesLayer"></g>
         </svg>
       </div>
 
-      <!-- Quick City Selector Strip -->
       <div class="quick-strip" id="quickStrip"></div>
-
-      <!-- Selected City Ancient vs Modern Detail Card -->
       <div class="city-preview" id="cityPreview"></div>
     </div>
   </section>
@@ -374,8 +349,8 @@ section{margin-top:20px}
         <h4><span class="n">1</span>故事小站 · 听英雄讲故事</h4>
         <div class="story" id="playStory"></div>
         <div class="read-row">
-          <button type="button" class="read-btn" onclick="readCurrent(this,'playStory')" aria-pressed="false">🔊 <span class="read-label">读故事给我听</span></button>
-          <button type="button" class="read-btn read-btn-ghost" onclick="readCurrent(this,'playFact')" aria-pressed="false">💡 <span class="read-label">读冷知识</span></button>
+          <button type="button" class="read-btn" onclick="playClip(this,'playStory','c'+cur.id+'_story')" aria-pressed="false">🔊 <span class="read-label">读故事给我听</span></button>
+          <button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,'playFact','c'+cur.id+'_fact')" aria-pressed="false">💡 <span class="read-label">读冷知识</span></button>
         </div>
         <p class="fact" id="playFact"></p>
         <div class="npc-box">
@@ -392,7 +367,7 @@ section{margin-top:20px}
         <h4><span class="n">2</span>地图侦探 · 在中国地图上点出城池</h4>
         <div class="read-row" style="margin-top:0">
           <p style="margin:0;font-size:15px;font-weight:700;flex:1" id="mapQText"></p>
-          <button type="button" class="read-btn" onclick="readCurrent(this,'mapQText')" aria-pressed="false">🔊 <span class="read-label">读题目</span></button>
+          <button type="button" class="read-btn" onclick="playClip(this,'mapQText','c'+cur.id+'_mapq')" aria-pressed="false">🔊 <span class="read-label">读题目</span></button>
         </div>
         <div class="china-map-wrap">
           <svg class="china-svg" id="chinaSvg" viewBox="35 15 535 405" aria-label="三国古今对照交互地图">
@@ -418,7 +393,7 @@ section{margin-top:20px}
         </div>
         <div class="opts" id="mapOpts"></div>
         <div class="feedback" id="mapFeedback"></div>
-        <button type="button" class="read-btn read-btn-ghost" id="mapFeedbackBtn" style="display:none;margin-top:6px" onclick="readMapFeedback(this)">🔊 <span class="read-label">读点评</span></button>
+        <button type="button" class="read-btn read-btn-ghost" id="mapFeedbackBtn" style="display:none;margin-top:6px" onclick="playClip(this,'mapFeedback','c'+cur.id+'_mapok')">🔊 <span class="read-label">读点评</span></button>
       </div>
 
       <!-- Step 3: Quiz with Zhuge Liang Lifeline -->
@@ -438,9 +413,6 @@ section{margin-top:20px}
             <div class="big" id="rewardTitle"></div>
             <p id="rewardText" style="margin:6px 0;font-size:15px"></p>
             <div class="stars" id="rewardStars"></div>
-          </div>
-          <div class="read-row" style="justify-content:center">
-            <button type="button" class="read-btn" onclick="readReward(this)">🔊 <span class="read-label">读喜报</span></button>
           </div>
         </div>
         <div style="margin-top:12px">
@@ -465,26 +437,13 @@ section{margin-top:20px}
 
 </div>
 
-<!-- Voice Selection Modal -->
-<div class="modal-mask" id="voiceModal" onclick="if(event.target===this)closeVoiceModal()">
-  <div class="modal-box">
-    <h3 style="font-size:20px;margin-bottom:4px">🎙️ 调整朗读声音与语速</h3>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 8px">可根据孩子的习惯切换在线伴读或手机本地音色：</p>
-    <div class="voice-list" id="voiceList"></div>
-    <div style="display:flex;gap:10px;margin-top:12px">
-      <button type="button" class="btn btn-ghost" style="flex:1;font-size:14px" onclick="testCurrentVoice()">🔊 试听声音</button>
-      <button type="button" class="btn btn-teal" style="flex:1;font-size:14px" onclick="closeVoiceModal()">确定</button>
-    </div>
-  </div>
-</div>
-
 <!-- Parent Guide Modal -->
 <div class="modal-mask" id="parentModal" onclick="if(event.target===this)closeParentModal()">
   <div class="modal-box">
     <h3 style="font-size:20px;margin-bottom:8px">📖 给爸爸妈妈的小提示</h3>
     <p style="font-size:14px;color:var(--muted);margin:0 0 10px">
-      1. <b>地图直接闯关</b>：地图上的每个徽章都是独立关卡，点一下选中查看，再点一下（或点下方按钮）即可直接开始闯关。<br>
-      2. <b>中原战区放大</b>：洛阳、官渡（中牟）、许昌都在河南中部，点「🔍 放大中原战区」可以把三座城池拉开间距，方便孩子点击。<br>
+      1. <b>本地离线语音</b>：所有故事、题目与武将台词均已打包为同域名 <code>audio/*.mp3</code> 音频文件，手机浏览器无需调用系统语音引擎即可秒开播放。<br>
+      2. <b>地图直接闯关</b>：地图上的每个徽章都是独立关卡，点一下选中查看，再点一下（或点下方按钮）即可直接开始闯关。<br>
       3. <b>进度保存</b>：闯关进度自动保存在当前手机浏览器本地。
     </p>
     <div style="display:flex;gap:10px;margin-top:14px">
@@ -510,7 +469,6 @@ section{margin-top:20px}
 <script>
 var COLORS=["#C83A2B","#2B5B84","#197362","#C4821A","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
 
-/* Coordinates calibrated accurately to the 600x440 China SVG map */
 var CHAPTERS=[
 {id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
  power:3,intel:4,lead:5,weapon:"双股剑",mount:"的卢马",quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
@@ -649,13 +607,12 @@ var HERO_AVATARS = {
 };
 
 var KEY="sanguo_adventure_v2";
-var VOICE_KEY="sanguo_voice_mode_v3";
 var progress={done:{}};
 try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress={done:{}};}}catch(e){progress={done:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
 
 /* Map Era & Zoom State */
-var mapEra="ancient"; // 'ancient' | 'modern'
+var mapEra="ancient";
 var mapZoomed=false;
 var selectedCityId=1;
 
@@ -688,7 +645,6 @@ function toggleMapZoom(){
   }
 }
 
-/* Clicking a stage badge on the map: first tap selects & previews; tapping selected node again launches the stage immediately! */
 function handleMapNodeTap(id){
   if(selectedCityId===id){
     startChapter(id);
@@ -709,7 +665,6 @@ function renderWorldMap(){
   var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0];
   if(!selectedCityId)selectedCityId=nextCh.id;
 
-  /* 1. Draw chronological marching route lines connecting all 8 stages */
   var linesHtml='';
   for(var i=0;i<CHAPTERS.length-1;i++){
     var c1=CHAPTERS[i], c2=CHAPTERS[i+1];
@@ -720,7 +675,6 @@ function renderWorldMap(){
   }
   document.getElementById('routeLinesLayer').innerHTML=linesHtml;
 
-  /* 2. Draw 8 Stage Badges directly on the China Map */
   var nodesHtml=CHAPTERS.map(function(ch,i){
     var st=progress.done[ch.id];
     var isCurrent=(!st && ch.id===nextCh.id);
@@ -732,19 +686,13 @@ function renderWorldMap(){
     var fillCol=st?'#197362':(isCurrent?'#C83A2B':COLORS[i]);
 
     return '<g class="city-node" onclick="handleMapNodeTap('+ch.id+')">'+
-      /* Large invisible touch target */
       '<circle cx="'+x+'" cy="'+y+'" r="22" fill="transparent"/>'+
       ((isCurrent||isSel)?'<circle class="node-pulse" cx="'+x+'" cy="'+y+'" r="12" fill="'+fillCol+'"/>':'')+
-      /* Outer ring for active stage */
       (isSel?'<circle cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#F2C94C" stroke-width="2.5"/>':'')+
-      /* Main Stage Pin Circle */
       '<circle cx="'+x+'" cy="'+y+'" r="'+(isSel?11:9.5)+'" fill="'+fillCol+'" stroke="#fff" stroke-width="2.4" filter="url(#badgeShadow)"/>'+
       '<text x="'+x+'" y="'+(y+3.8)+'" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">'+ch.id+'</text>'+
-      /* Flag when cleared */
       (st?'<text x="'+(x+8)+'" y="'+(y-7)+'" font-size="13">🚩</text>':'')+
-      /* Moving horse carriage on current stage */
       (isCurrent?'<text class="carriage-bob" x="'+(x-15)+'" y="'+(y-9)+'" font-size="14">🐎</text>':'')+
-      /* Stage Pill Label right on map */
       '<g transform="translate('+(x+ox)+','+(y+oy)+')" filter="url(#badgeShadow)">'+
         '<rect x="-34" y="-9.5" width="68" height="18" rx="9" fill="'+(isSel?'#1E2421':'rgba(255,253,249,0.96)')+'" stroke="'+(isSel?'#F2C94C':fillCol)+'" stroke-width="1.4"/>'+
         '<text x="0" y="3" text-anchor="middle" font-size="9.5" font-weight="900" fill="'+(isSel?'#FFE49E':'#1E2421')+'">'+labelTxt+'</text>'+
@@ -753,7 +701,6 @@ function renderWorldMap(){
   }).join('');
   document.getElementById('worldNodesLayer').innerHTML=nodesHtml;
 
-  /* 3. Quick-select horizontal chip strip */
   document.getElementById('quickStrip').innerHTML=CHAPTERS.map(function(ch){
     var st=progress.done[ch.id];
     var isSel=(ch.id===selectedCityId);
@@ -762,7 +709,6 @@ function renderWorldMap(){
       (st?'🚩 ':'')+'第'+ch.id+'关·'+name+'</button>';
   }).join('');
 
-  /* 4. Selected City Detail Card */
   var selCh=CHAPTERS.filter(function(c){return c.id===selectedCityId;})[0]||CHAPTERS[0];
   var selIdx=CHAPTERS.indexOf(selCh);
   var selStars=progress.done[selCh.id];
@@ -864,28 +810,13 @@ function fireConfetti(){
   draw();
 }
 
-/* Voice Engine (Sogou + Youdao Dual Online TTS + Local Fallback) */
-var VOICE_MODES=[
-  {id:"sogou_female",label:"搜狗自然女声 · 故事姐姐（推荐）",tag:"直连稳",engine:"sogou",speaker:"6",speed:"0.92",localRate:0.88,localPitch:1.10},
-  {id:"youdao_female",label:"有道标准女声 · 清晰朗读",tag:"备用线路",engine:"youdao",speaker:"6",speed:"1",localRate:0.95,localPitch:1.06},
-  {id:"sogou_male",label:"搜狗浑厚男声 · 历史说书",tag:"男声",engine:"sogou",speaker:"5",speed:"0.95",localRate:0.90,localPitch:0.85},
-  {id:"local_device",label:"手机系统本地语音",tag:"离线",engine:"local",speaker:"6",speed:"1",localRate:0.90,localPitch:1.10}
-];
-
-var selectedVoiceMode="sogou_female";
-try{
-  var svm=localStorage.getItem(VOICE_KEY);
-  if(svm && VOICE_MODES.some(function(m){return m.id===svm;})) selectedVoiceMode=svm;
-}catch(e){}
-
+/* =========================================================
+   Local Same-Origin MP3 Audio Player (Scheme 3)
+   Plays ./audio/<clipId>.mp3 directly from GitHub Pages repo!
+   ========================================================= */
 var readerAudio=document.getElementById('readerAudio');
-var readToken=0, activeRead={btn:null,el:null,chunks:[],idx:0,engine:'sogou',token:0,playing:false};
-var fallbackTimer=null;
+var activeClip={btn:null,el:null,clipId:'',playing:false};
 
-function getModeCfg(){
-  for(var i=0;i<VOICE_MODES.length;i++){if(VOICE_MODES[i].id===selectedVoiceMode)return VOICE_MODES[i];}
-  return VOICE_MODES[0];
-}
 function setReadBtn(btn,playing){
   if(!btn)return;
   btn.classList.toggle('playing',playing);
@@ -894,198 +825,60 @@ function setReadBtn(btn,playing){
   if(s)s.textContent=playing?'停止':'读给我听';
 }
 function clearReadUI(){
-  if(activeRead.el)activeRead.el.classList.remove('is-reading');
-  if(activeRead.btn)setReadBtn(activeRead.btn,false);
-  activeRead={btn:null,el:null,chunks:[],idx:0,engine:'sogou',token:readToken,playing:false};
+  if(activeClip.el)activeClip.el.classList.remove('is-reading');
+  if(activeClip.btn)setReadBtn(activeClip.btn,false);
+  activeClip={btn:null,el:null,clipId:'',playing:false};
 }
 function showReadToast(msg){
   var t=document.getElementById('readToast'); if(!t)return;
   t.textContent=msg; t.className='show';
   clearTimeout(showReadToast._t);
-  showReadToast._t=setTimeout(function(){t.className='';},3400);
+  showReadToast._t=setTimeout(function(){t.className='';},3600);
 }
 function stopReading(){
-  readToken++;
-  if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null;}
   try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}
-  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
   clearReadUI();
 }
-function cleanReadText(el){
-  if(!el)return '';
-  /* Clone node to strip <rt> pinyin tags before reading text aloud! */
-  var clone=el.cloneNode(true);
-  var rts=clone.querySelectorAll('rt,rp');
-  for(var i=0;i<rts.length;i++){if(rts[i].parentNode)rts[i].parentNode.removeChild(rts[i]);}
-  var t=clone.textContent||'';
-  return t.replace(/读给我听|读故事给我听|读冷知识|读题目|读点评|读喜报|停止/g,'')
-          .replace(/[★☆🚩🔊💡🎯📍🎉💪💬🪶]/g,'')
-          .replace(/\s+/g,' ').trim();
-}
 
-function fixPronunciation(text){
-  if(!text)return '';
-  return text
-    .replace(/的卢/g, '帝卢')
-    .replace(/单骑/g, '单奇')
-    .replace(/长坂/g, '常坂')
-    .replace(/乐进/g, '岳进')
-    .replace(/裨将/g, '皮将')
-    .replace(/骁将/g, '肖将')
-    .replace(/纶巾/g, '关巾');
-}
-
-function splitReadChunks(text){
-  var chunks=[]; if(!text)return chunks;
-  var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];
-  var buf='';
-  for(var i=0;i<parts.length;i++){
-    var s=parts[i];
-    if(buf&&buf.length+s.length>110){chunks.push(buf);buf=s;}
-    else{buf+=s;}
-  }
-  if(buf)chunks.push(buf);
-  return chunks;
-}
-
-/* Unlock <audio> element on direct tap so delayed auto-read after answer works on mobile */
-function unlockSpeechEngine(){
+function playClip(btn,elId,clipId){
+  var wasSame=(activeClip.clipId===clipId && activeClip.playing);
+  stopReading();
+  if(wasSame)return;
+  var el=elId?document.getElementById(elId):null;
+  activeClip={btn:btn,el:el,clipId:clipId,playing:true};
+  if(el)el.classList.add('is-reading');
+  if(btn)setReadBtn(btn,true);
   try{
-    /* Play a tiny silent WAV data URI to unlock HTML5 Audio on mobile browsers */
+    readerAudio.src='audio/'+clipId+'.mp3';
+    var pr=readerAudio.play();
+    if(pr&&pr.catch){
+      pr.catch(function(){
+        stopReading();
+        showReadToast('未找到语音文件 audio/'+clipId+'.mp3，请确认已将 audio 文件夹上传至仓库');
+      });
+    }
+  }catch(e){
+    stopReading();
+  }
+}
+
+/* Unlock HTML5 <audio> on direct tap so delayed auto-play after answering works on mobile */
+function unlockAudioElement(){
+  try{
     readerAudio.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
     var p=readerAudio.play();
     if(p&&p.catch)p.catch(function(){});
   }catch(e){}
 }
 
-function speakLocalChunk(chunk,token){
-  try{
-    if(!('speechSynthesis' in window)){
-      stopReading();
-      showReadToast('在线语音暂时忙碌，可直接看文字上的拼音拼读哦！');
-      return;
-    }
-    try{speechSynthesis.resume();}catch(e){}
-    var cfg=getModeCfg();
-    var u=new SpeechSynthesisUtterance(chunk);
-    u.lang='zh-CN';
-    u.rate=cfg.localRate;
-    u.pitch=cfg.localPitch;
-    var voices=speechSynthesis.getVoices()||[];
-    var best=null;
-    for(var i=0;i<voices.length;i++){
-      var v=voices[i];
-      if(/zh/i.test(v.lang) && !/hk|yue/i.test(v.lang)){
-        if(!best)best=v;
-        if(/xiaoxiao|tingting|sinji|siri|natural|neural|female/i.test(v.name)){best=v;break;}
-      }
-    }
-    if(best)u.voice=best;
-    u.onend=function(){
-      if(activeRead.token!==token||!activeRead.playing)return;
-      activeRead.idx++;
-      playReadNext();
-    };
-    u.onerror=function(){
-      if(activeRead.token===token)stopReading();
-    };
-    speechSynthesis.speak(u);
-  }catch(e){stopReading();}
-}
-
-function stepFallbackEngine(token){
-  if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null;}
-  if(activeRead.token!==token||!activeRead.playing)return;
-  try{readerAudio.pause();readerAudio.removeAttribute('src');}catch(e){}
-  if(activeRead.engine==='sogou'){
-    activeRead.engine='youdao';
-    playReadNext();
-  }else if(activeRead.engine==='youdao'){
-    activeRead.engine='local';
-    playReadNext();
-  }else{
-    stopReading();
-  }
-}
-
-function buildTtsUrl(engine,chunk,cfg){
-  if(engine==='youdao'){
-    return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(chunk)+'&le=zh';
-  }
-  /* Default: Sogou Translate TTS (No Referer restriction, friendly female/male speakers) */
-  return 'https://fanyi.sogou.com/reventondc/synthesis?text='+encodeURIComponent(chunk)+'&speed='+cfg.speed+'&lang=zh-CHS&from=translateweb&speaker='+cfg.speaker;
-}
-
-function playReadNext(){
-  if(!activeRead.playing)return;
-  if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}
-  var token=activeRead.token, chunk=activeRead.chunks[activeRead.idx];
-  var cfg=getModeCfg();
-  if(activeRead.engine==='local'){
-    speakLocalChunk(chunk,token);
-    return;
-  }
-  var url=buildTtsUrl(activeRead.engine,chunk,cfg);
-  try{
-    readerAudio.src=url;
-    if(fallbackTimer)clearTimeout(fallbackTimer);
-    fallbackTimer=setTimeout(function(){stepFallbackEngine(token);},2400);
-    var pr=readerAudio.play();
-    if(pr&&pr.catch)pr.catch(function(){stepFallbackEngine(token);});
-  }catch(e){stepFallbackEngine(token);}
-}
-
-function startReading(btn,el,rawText){
-  var wasActive=(activeRead.btn===btn&&activeRead.playing);
-  stopReading(); if(wasActive)return;
-  var text=fixPronunciation(rawText||cleanReadText(el)); if(!text)return;
-  var cfg=getModeCfg();
-  activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,engine:cfg.engine,token:readToken,playing:true};
-  if(el)el.classList.add('is-reading');
-  if(btn)setReadBtn(btn,true);
-  playReadNext();
-}
-function toggleRead(btn,id){startReading(btn,document.getElementById(id));}
-function toggleReadSibling(btn){var row=btn.parentElement;var el=row?row.querySelector('.opt'):null;startReading(btn,el);}
-function readCurrent(btn,id){if(!cur)return;startReading(btn,document.getElementById(id));}
-function readMapFeedback(btn){startReading(btn,document.getElementById('mapFeedback'));}
-function readQuizFeedback(btn,qi){startReading(btn,document.getElementById('qfb'+qi));}
-function readReward(btn){startReading(btn,document.getElementById('rewardTextWrap'));}
-
-readerAudio.addEventListener('playing',function(){if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=null;}});
-readerAudio.addEventListener('ended',function(){
-  if(activeRead.playing && (activeRead.engine==='sogou'||activeRead.engine==='youdao')){
-    activeRead.idx++;
-    playReadNext();
-  }
-});
+readerAudio.addEventListener('ended',function(){clearReadUI();});
 readerAudio.addEventListener('error',function(){
-  if(activeRead.playing && (activeRead.engine==='sogou'||activeRead.engine==='youdao')){
-    stepFallbackEngine(activeRead.token);
+  if(activeClip.playing){
+    var failedId=activeClip.clipId;
+    stopReading();
+    showReadToast('请先运行语音包生成脚本，并将 audio/'+failedId+'.mp3 上传到 GitHub 仓库');
   }
 });
-
-function openVoiceModal(){
-  playTone('click');
-  document.getElementById('voiceList').innerHTML=VOICE_MODES.map(function(v){
-    var isSel=(v.id===selectedVoiceMode);
-    return '<button type="button" class="voice-item '+(isSel?'active':'')+'" data-vid="'+v.id+'" onclick="selectVoice(this)">'+
-      '<span>'+v.label+'<span class="voice-tag">'+v.tag+'</span></span>'+
-      '<span>'+(isSel?'✓ 使用中':'点击试听')+'</span>'+
-    '</button>';
-  }).join('');
-  document.getElementById('voiceModal').classList.add('open');
-}
-function closeVoiceModal(){stopReading();document.getElementById('voiceModal').classList.remove('open');}
-function selectVoice(btn){
-  var vid=btn.getAttribute('data-vid'); if(!vid)return;
-  selectedVoiceMode=vid;
-  try{localStorage.setItem(VOICE_KEY,vid);}catch(e){}
-  openVoiceModal(); testCurrentVoice();
-}
-function testCurrentVoice(){
-  startReading(null,null,"小探险家你好！刘备骑着帝卢马，我们一起出发吧！");
-}
 
 /* Rank System */
 function getRankInfo(stars){
@@ -1147,8 +940,7 @@ function flipHeroCard(cardEl,id){
   playTone('click');
   cardEl.classList.toggle('flipped');
   if(cardEl.classList.contains('flipped')){
-    var ch=CHAPTERS.filter(function(c){return c.id===id;})[0];
-    if(ch)startReading(null,null,ch.hero+"，武器是"+ch.weapon+"，坐骑是"+ch.mount+"。"+ch.quote.replace(/[“”]/g,''));
+    playClip(null,null,'c'+id+'_card');
   }else{
     stopReading();
   }
@@ -1186,7 +978,6 @@ function handlePinClick(pinEl){
   }
 }
 
-
 var PINYIN_DICT=[
   ["涿郡","<ruby>涿<rt>zhuō</rt></ruby><ruby>郡<rt>jùn</rt></ruby>"],
   ["涿州","<ruby>涿<rt>zhuō</rt></ruby>州"],
@@ -1200,7 +991,6 @@ var PINYIN_DICT=[
   ["周瑜","周<ruby>瑜<rt>yú</rt></ruby>"],
   ["刘禅","刘<ruby>禅<rt>shàn</rt></ruby>"],
   ["建业","建<ruby>业<rt>yè</rt></ruby>"],
-  ["汉中","汉中"],
   ["鞠躬尽瘁","<ruby>鞠<rt>jū</rt></ruby><ruby>躬<rt>gōng</rt></ruby>尽<ruby>瘁<rt>cuì</rt></ruby>"],
   ["死而后已","死而后<ruby>已<rt>yǐ</rt></ruby>"],
   ["方天画戟","方天画<ruby>戟<rt>jǐ</rt></ruby>"],
@@ -1252,7 +1042,7 @@ function startChapter(id){
   var mo=shuffleOpts(cur.mapOpts,cur.mapAns);
   document.getElementById("mapOpts").innerHTML=mo.map(function(o){
     return '<div class="opt-row"><button class="opt" data-ok="'+(o.ok?1:0)+'" onclick="answerMap(this)">'+o.t+'</button>'+
-      '<button type="button" class="read-btn read-btn-ghost" onclick="toggleReadSibling(this)" aria-label="读选项">🔊 <span class="read-label">读给我听</span></button></div>';
+      '<button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,null,\'c'+cur.id+'_mapopt_'+o.oi+'\')" aria-label="读选项">🔊 <span class="read-label">读给我听</span></button></div>';
   }).join("");
 
   renderQuiz();
@@ -1287,8 +1077,9 @@ function answerMap(btn){
   var fbBtn=document.getElementById("mapFeedbackBtn");
   fbBtn.style.display="inline-flex";
   if(mapCorrect){
-    unlockSpeechEngine();
-    setTimeout(function(){startReading(fbBtn,fb,mapText.replace(/[🎯📍]/g,''));},380);
+    unlockAudioElement();
+    var cid=cur.id;
+    setTimeout(function(){playClip(fbBtn,'mapFeedback','c'+cid+'_mapok');},380);
   }
   checkFinish();
 }
@@ -1299,21 +1090,16 @@ function renderQuiz(){
     return '<div class="q" id="qBlock'+qi+'">'+
       '<div class="read-row" style="margin-top:0;justify-content:space-between">'+
         '<p class="qtext" id="qtext'+qi+'">第'+(qi+1)+'题：'+q.q+'</p>'+
-        '<button type="button" class="read-btn" data-target="qtext'+qi+'" onclick="readByTarget(this)">🔊 <span class="read-label">读给我听</span></button>'+
+        '<button type="button" class="read-btn" onclick="playClip(this,\'qtext'+qi+'\',\'c'+cur.id+'_q'+qi+'\')">🔊 <span class="read-label">读给我听</span></button>'+
       '</div>'+
       '<div class="opts">'+shuffled.map(function(o){
         return '<div class="opt-row"><button class="opt" data-qi="'+qi+'" data-ok="'+(o.ok?1:0)+'" onclick="answerQuiz(this)">'+o.t+'</button>'+
-          '<button type="button" class="read-btn read-btn-ghost" onclick="toggleReadSibling(this)">🔊 <span class="read-label">读给我听</span></button></div>';
+          '<button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,null,\'c'+cur.id+'_q'+qi+'_opt_'+o.oi+'\')">🔊 <span class="read-label">读给我听</span></button></div>';
       }).join("")+'</div>'+
       '<div class="feedback" id="qfb'+qi+'"></div>'+
-      '<button type="button" class="read-btn read-btn-ghost" id="qfbBtn'+qi+'" style="display:none;margin-top:6px" onclick="readQuizFeedback(this,'+qi+')">🔊 <span class="read-label">读点评</span></button>'+
+      '<button type="button" class="read-btn read-btn-ghost" id="qfbBtn'+qi+'" style="display:none;margin-top:6px" onclick="playClip(this,\'qfb'+qi+'\',\'c'+cur.id+'_q'+qi+'_ok\')">🔊 <span class="read-label">读点评</span></button>'+
     '</div>';
   }).join("");
-}
-
-function readByTarget(btn){
-  var tid=btn.getAttribute("data-target");
-  if(tid)readCurrent(btn,tid);
 }
 
 function useLifeline(){
@@ -1356,9 +1142,9 @@ function answerQuiz(btn){
   var qfbBtn=document.getElementById("qfbBtn"+qi);
   qfbBtn.style.display="inline-flex";
   if(ok){
-    unlockSpeechEngine();
-    var speakText="答对啦！"+cur.quiz[qi].why;
-    setTimeout(function(){startReading(qfbBtn,fb,speakText);},380);
+    unlockAudioElement();
+    var cid=cur.id;
+    setTimeout(function(){playClip(qfbBtn,'qfb'+qi,'c'+cid+'_q'+qi+'_ok');},380);
   }
   checkFinish();
 }
