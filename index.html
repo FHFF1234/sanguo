@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>三国游历大闯关 · 冒险版</title>
+<title>三国游历大闯关 · 古今地图版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -61,33 +61,49 @@ section{margin-top:20px}
 .btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
 
-/* S-Path Adventure Map */
-.adventure-map{position:relative;padding:18px 14px 22px;background:radial-gradient(circle at top right,var(--gold-soft),transparent 55%),var(--card);overflow:hidden}
-.road-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.nodes-grid{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
-.node-row{display:flex;width:100%}
-.node-row.left{justify-content:flex-start;padding-left:4%}
-.node-row.right{justify-content:flex-end;padding-right:4%}
-.node-card{width:84%;max-width:440px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;transition:transform .18s,border-color .2s;position:relative;cursor:pointer}
-.node-card:active{transform:scale(.98)}
-.node-card.done{border-color:var(--teal);background:var(--card)}
-.node-card.current{border-color:var(--red);background:var(--card);box-shadow:0 0 0 4px rgba(200,58,43,.15);animation:pulseNode 2s infinite}
-@keyframes pulseNode{0%,100%{box-shadow:0 0 0 4px rgba(200,58,43,.15)}50%{box-shadow:0 0 0 8px rgba(200,58,43,.06)}}
-.node-badge{width:50px;height:50px;flex:0 0 50px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;position:relative}
-.node-badge small{font-size:10px;font-family:"Noto Sans SC",sans-serif;opacity:.9;line-height:1}
-.flag-pin{position:absolute;top:-8px;right:-8px;font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.carriage-tag{position:absolute;top:-11px;right:12px;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(200,58,43,.35)}
-.node-info{flex:1;min-width:0}
-.node-info h3{font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.node-info .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.node-stars{color:var(--gold);font-size:14px;letter-spacing:1px}
+/* Main China Adventure Map Stage */
+.world-map-card{overflow:hidden;border:2px solid var(--line)}
+.era-toolbar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--card2);border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap}
+.era-switch{display:inline-flex;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line)}
+.era-btn{border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:900;min-height:34px;transition:all .2s}
+.era-btn.active.ancient{background:#B7791F;color:#fff;box-shadow:0 2px 6px rgba(183,121,31,.3)}
+.era-btn.active.modern{background:#197362;color:#fff;box-shadow:0 2px 6px rgba(25,115,98,.3)}
+.zoom-btn{background:var(--card);border:1px solid var(--line);color:var(--blue);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;min-height:34px}
+.zoom-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 
-/* Interactive China Map */
+.world-stage{position:relative;background:linear-gradient(180deg,#F5EEDB,#EAE0C8);transition:background .35s}
+.world-stage.is-modern{background:linear-gradient(180deg,#E5EFF6,#DCE9F2)}
+@media (prefers-color-scheme: dark){
+  .world-stage{background:linear-gradient(180deg,#2A251B,#1F1C15)}
+  .world-stage.is-modern{background:linear-gradient(180deg,#1A2630,#162029)}
+}
+.world-svg{display:block;width:100%;height:auto;max-height:420px;touch-action:manipulation}
+.era-badge-float{position:absolute;top:10px;left:10px;background:rgba(255,253,249,.92);color:#222826;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;border:1px solid rgba(0,0,0,.1);pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+
+.city-node{cursor:pointer}
+.node-pulse{animation:nodePing 1.8s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes nodePing{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+
+/* Selected City Info Drawer */
+.city-preview{padding:14px 16px;background:var(--card);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.city-preview-top{display:flex;gap:12px;align-items:center}
+.city-num{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:18px}
+.city-num small{font-size:10px;font-family:"Noto Sans SC",sans-serif;opacity:.9}
+.city-geo-compare{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.geo-pill{font-size:12px;padding:2px 8px;border-radius:8px;font-weight:700}
+.geo-pill.anc{background:var(--gold-soft);color:var(--gold)}
+.geo-pill.mod{background:var(--teal-soft);color:var(--teal)}
+.quick-strip{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--card2);border-top:1px solid var(--line);scrollbar-width:none}
+.quick-strip::-webkit-scrollbar{display:none}
+.q-chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;min-height:32px}
+.q-chip.active{border-color:var(--red);background:var(--red-soft);color:var(--red);font-weight:900}
+.q-chip.done{border-color:var(--teal);color:var(--teal)}
+
+/* Interactive China Map inside Quiz */
 .china-map-wrap{position:relative;background:linear-gradient(180deg,#E5EFF5,#F2EAD7);border-radius:16px;border:2px solid var(--line);overflow:hidden;margin-top:10px}
 @media (prefers-color-scheme: dark){.china-map-wrap{background:linear-gradient(180deg,#1B2832,#28241B)}}
-.china-svg{display:block;width:100%;height:auto;max-height:310px}
-.map-pin{cursor:pointer;transition:transform .15s}
-.map-pin:hover .pin-dot{r:11}
+.china-svg{display:block;width:100%;height:auto;max-height:300px}
+.map-pin{cursor:pointer}
 .pin-pulse{animation:pinPing 1.6s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes pinPing{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.1);opacity:0}}
 .map-toggle-bar{display:flex;gap:8px;padding:10px 12px;background:var(--card2);border-top:1px solid var(--line);align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -196,31 +212,99 @@ section{margin-top:20px}
   </div>
 
   <div class="hero">
-    <span class="kicker">三年级三国探险地图 · 语音伴读版</span>
+    <span class="kicker">三年级三国时空地图 · 语音伴读版</span>
     <h1>三国游历大闯关</h1>
-    <p id="heroIntro">小探险家你好！从桃园出发，沿着《纵横三国卷》8册的路线闯关：听故事、在地图上找城池、集齐8位传奇英雄卡！</p>
+    <p id="heroIntro">小探险家你好！在古代三国和现代中国之间自由穿越，沿着真实行军路线点亮8座城池、集齐8位传奇武将卡！</p>
     <div class="hero-actions">
       <button type="button" class="read-btn" style="background:#fff;color:#183E34" onclick="toggleRead(this,'heroIntro')" aria-pressed="false">🔊 <span class="read-label">读给我听</span></button>
       <button type="button" class="btn btn-gold" id="continueBtn" style="padding:8px 16px;font-size:14px;min-height:40px">出发闯第1关 ▶</button>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statDone">0 / 8</b><span>已插红旗 🚩</span></div>
+      <div class="stat"><b id="statDone">0 / 8</b><span>已占领城池 🚩</span></div>
       <div class="stat"><b id="statStars">0 ★</b><span>收集星星</span></div>
-      <div class="stat"><b id="statCards">0 / 8</b><span>英雄图鉴</span></div>
+      <div class="stat"><b id="statCards">0 / 8</b><span>武将图鉴</span></div>
     </div>
   </div>
 
-  <!-- S-Path Adventure Map -->
+  <!-- Interactive Ancient & Modern China Map Route -->
   <section>
     <div class="sec-head">
-      <h2>🗺️ 寻宝探险路线图</h2>
-      <p>点击闪光的关卡出发吧！</p>
+      <h2>🗺️ 古今中国行军大地图</h2>
+      <p>点选地图上的城池，切换古今看变化！</p>
     </div>
-    <div class="card adventure-map">
-      <svg class="road-svg" viewBox="0 0 400 760" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 110 45 C 320 90, 320 150, 290 190 C 240 240, 80 230, 110 290 C 140 350, 320 340, 290 400 C 260 460, 80 450, 110 510 C 140 570, 320 560, 290 620 C 260 680, 140 690, 120 725" fill="none" stroke="#C4821A" stroke-width="6" stroke-dasharray="10 10" opacity="0.38" stroke-linecap="round"/>
-      </svg>
-      <div class="nodes-grid" id="chapterList"></div>
+    <div class="card world-map-card">
+      <!-- Top Controls: Era Switch + Central Plains Zoom -->
+      <div class="era-toolbar">
+        <div class="era-switch" role="group" aria-label="切换古代三国与现代中国地图">
+          <button type="button" class="era-btn active ancient" id="btnEraAncient" onclick="setMapEra('ancient')">📜 三国古地图</button>
+          <button type="button" class="era-btn modern" id="btnEraModern" onclick="setMapEra('modern')">🇨🇳 现代中国图</button>
+        </div>
+        <button type="button" class="zoom-btn" id="btnZoomCenter" onclick="toggleMapZoom()">🔍 放大中原战区</button>
+      </div>
+
+      <!-- SVG China Map Stage -->
+      <div class="world-stage" id="worldStage">
+        <span class="era-badge-float" id="eraBadgeText">约1800年前 · 东汉末年三国时期</span>
+        <svg class="world-svg" id="worldSvg" viewBox="40 20 430 300" aria-label="三国古今对照行军路线图">
+          <defs>
+            <filter id="glowShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+
+          <!-- China Landmass Silhouette -->
+          <path d="M 355 32 L 415 38 L 435 72 L 390 105 L 368 128 L 385 162 L 402 205 L 372 258 L 315 288 L 265 282 L 235 302 L 195 275 L 155 268 L 115 225 L 65 190 L 58 140 L 115 110 L 175 118 L 235 95 L 295 88 L 335 65 Z" fill="#FDFBF5" stroke="#C7B99E" stroke-width="2.5"/>
+
+          <!-- Layer A: Ancient Three Kingdoms Territories -->
+          <g id="layerAncient">
+            <path d="M 215 88 L 355 82 L 378 148 L 245 165 Z" fill="rgba(43,91,132,0.16)" stroke="rgba(43,91,132,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="315" y="108" font-size="13" font-weight="900" fill="#2B5B84" opacity="0.82">魏国（曹操）</text>
+
+            <path d="M 148 172 L 245 168 L 235 268 L 152 250 Z" fill="rgba(25,115,98,0.16)" stroke="rgba(25,115,98,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="160" y="238" font-size="13" font-weight="900" fill="#197362" opacity="0.82">蜀汉（刘备）</text>
+
+            <path d="M 262 172 L 392 166 L 368 265 L 265 256 Z" fill="rgba(200,58,43,0.14)" stroke="rgba(200,58,43,0.45)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="315" y="236" font-size="13" font-weight="900" fill="#C83A2B" opacity="0.82">东吴（孙权）</text>
+          </g>
+
+          <!-- Layer B: Modern Provinces Overlay -->
+          <g id="layerModern" style="display:none">
+            <!-- Subtle modern province regions & labels -->
+            <rect x="304" y="74" width="44" height="26" rx="6" fill="rgba(25,115,98,0.08)" stroke="rgba(25,115,98,0.25)"/>
+            <text x="326" y="83" text-anchor="middle" font-size="10" font-weight="900" fill="#197362">河北省</text>
+
+            <rect x="268" y="122" width="52" height="36" rx="6" fill="rgba(196,130,26,0.10)" stroke="rgba(196,130,26,0.3)"/>
+            <text x="294" y="166" text-anchor="middle" font-size="10" font-weight="900" fill="#B7791F">河南省</text>
+
+            <rect x="256" y="168" width="56" height="38" rx="6" fill="rgba(43,91,132,0.09)" stroke="rgba(43,91,132,0.28)"/>
+            <text x="284" y="214" text-anchor="middle" font-size="10" font-weight="900" fill="#2B5B84">湖北省</text>
+
+            <rect x="166" y="182" width="58" height="46" rx="6" fill="rgba(25,115,98,0.10)" stroke="rgba(25,115,98,0.3)"/>
+            <text x="195" y="237" text-anchor="middle" font-size="10" font-weight="900" fill="#197362">四川省</text>
+
+            <rect x="338" y="164" width="48" height="34" rx="6" fill="rgba(200,58,43,0.09)" stroke="rgba(200,58,43,0.28)"/>
+            <text x="362" y="207" text-anchor="middle" font-size="10" font-weight="900" fill="#C83A2B">江苏省</text>
+          </g>
+
+          <!-- Yellow River & Yangtze River -->
+          <path d="M 165 145 Q 220 112 265 138 T 365 125" fill="none" stroke="#5B9BD5" stroke-width="3" opacity="0.72" stroke-linecap="round"/>
+          <text x="218" y="114" font-size="10" fill="#3B75A8" font-weight="900">黄河</text>
+          <path d="M 150 205 Q 225 215 285 195 T 388 182" fill="none" stroke="#4A89C8" stroke-width="3.5" opacity="0.78" stroke-linecap="round"/>
+          <text x="245" y="216" font-size="10" fill="#3B75A8" font-weight="900">长江</text>
+
+          <!-- Marching Route Path (8 Cities connected chronologically) -->
+          <g id="routeLinesLayer"></g>
+
+          <!-- 8 Interactive Stage Nodes -->
+          <g id="worldNodesLayer"></g>
+        </svg>
+      </div>
+
+      <!-- Quick City Selector Strip -->
+      <div class="quick-strip" id="quickStrip"></div>
+
+      <!-- Selected City Ancient vs Modern Detail Card -->
+      <div class="city-preview" id="cityPreview"></div>
     </div>
   </section>
 
@@ -310,7 +394,7 @@ section{margin-top:20px}
           </div>
         </div>
         <div style="margin-top:12px">
-          <button class="btn btn-primary" id="finishBtn" disabled>收下英雄卡并插上红旗 🚩</button>
+          <button class="btn btn-primary" id="finishBtn" disabled>收下英雄卡并占领城池 🚩</button>
         </div>
       </div>
     </div>
@@ -349,8 +433,8 @@ section{margin-top:20px}
   <div class="modal-box">
     <h3 style="font-size:20px;margin-bottom:8px">📖 给爸爸妈妈的小提示</h3>
     <p style="font-size:14px;color:var(--muted);margin:0 0 10px">
-      1. <b>节奏建议</b>：不用一次玩完，每天闯 1 关（约 5~8 分钟）刚刚好。<br>
-      2. <b>亲子互动</b>：每关结束后可以问孩子一句：“今天这位英雄，你最佩服他哪一点？”能用自己的话说出来，比背知识点更重要。<br>
+      1. <b>古今空间感</b>：点击地图顶部的「三国古地图 / 现代中国图」切换，可以带孩子对比：同一个坐标点，1800年前叫涿郡/隆中/建业，今天就是河北涿州、湖北襄阳、江苏南京。<br>
+      2. <b>中原战区放大</b>：洛阳、官渡（中牟）、许昌都在河南中部，点「🔍 放大中原战区」可以把三座城池拉开间距，方便孩子点击。<br>
       3. <b>进度保存</b>：闯关进度自动保存在当前手机浏览器本地。
     </p>
     <div style="display:flex;gap:10px;margin-top:14px">
@@ -375,13 +459,14 @@ section{margin-top:20px}
 
 <script>
 var COLORS=["#C83A2B","#2B5B84","#197362","#C4821A","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
+
+/* Structured for future expansion: each book/region can later hold multiple sub-chapters */
 var CHAPTERS=[
 {id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
  power:3,intel:4,lead:5,weapon:"双股剑",mount:"的卢马",quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
  npcSay:"我是刘备！当年我和关羽、张飞在桃园结拜，快看看你还记不记得我们的故事？",
- npcGood:"哈哈！张飞大嗓门夸你真机灵，关羽也捋着胡子点头呢！",
- npcBad:"别着急，再听我讲一遍桃园的故事，咱们兄弟一起闯过去！",
- placeA:"涿郡",placeM:"河北涿州",pinXY:[322,92],
+ placeA:"涿郡",placeM:"河北涿州",pinXY:[326,88],labelOffset:[0,-14],
+ geoNote:"古属幽州涿郡，今为河北省涿州市，位于华北平原北部。",
  story:"东汉末年，天下不太平。卖草鞋的年轻人刘备，遇到了红脸长胡子的关羽，还有嗓门特别大的张飞。三个人特别合得来，就在开满桃花的园子里结拜成兄弟，约定有难同当、互相帮助。从这一天起，三兄弟的传奇开始啦！",
  fact:"刘备年轻时卖草鞋，关羽卖过枣，张飞卖过猪肉——他们都是普通人，靠本事和义气闯天下。",
  mapQ:"桃园结义发生在涿郡，请点出今天的【河北涿州】（在北方黄河以北哦）：",
@@ -394,9 +479,8 @@ var CHAPTERS=[
 {id:2,book:"第2册",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",
  power:5,intel:2,lead:3,weapon:"方天画戟",mount:"赤兔马",quote:"“人中吕布，马中赤兔，方天画戟在此！”",
  npcSay:"哼！我乃吕布！除了我的赤兔马，还没人能追上我，敢来接我的招吗？",
- npcGood:"厉害！连王允的连环计都被你看穿了，有两下子！",
- npcBad:"哈哈，中计了吧！记住，对付强大的对手，智慧比力气更管用！",
- placeA:"洛阳",placeM:"河南洛阳",pinXY:[282,135],
+ placeA:"洛阳",placeM:"河南洛阳",pinXY:[274,134],labelOffset:[-22,-12],
+ geoNote:"古为东汉帝国都城洛阳，今为河南省洛阳市，坐落在黄河南岸。",
  story:"都城洛阳来了一个凶巴巴的大军阀董卓，他欺负小皇帝，大家都怕他。董卓身边有超级猛将吕布，骑着赤兔马，拿着方天画戟，几乎没人打得过。后来，聪明的大臣王允想出“连环计”，让董卓和吕布闹翻了——对付强大的敌人，智慧比力气更管用！",
  fact:"“人中吕布，马中赤兔”，说的是吕布和他的红色宝马赤兔都是当时顶尖的。",
  mapQ:"董卓带兵进入的都城洛阳，请点出今天【河南洛阳】（紧挨着黄河）：",
@@ -409,9 +493,8 @@ var CHAPTERS=[
 {id:3,book:"第3册",title:"曹操当家",hero:"曹操",heroTitle:"能文能武的枭雄",
  power:4,intel:5,lead:5,weapon:"倚天剑 · 青釭剑",mount:"绝影 · 爪黄飞电",quote:"“老骥伏枥，志在千里！”",
  npcSay:"我是曹操！我最喜欢有真本事的小朋友，来看看你懂不懂我的用人之道！",
- npcGood:"妙极！你果然懂我“唯才是举”的心思！",
- npcBad:"再想想！我把小皇帝接到许昌，可不只是为了好玩哦。",
- placeA:"许昌",placeM:"河南许昌",pinXY:[296,148],
+ placeA:"许昌",placeM:"河南许昌",pinXY:[296,152],labelOffset:[22,18],
+ geoNote:"古称许县/许都，今为河南省许昌市，位于河南中部平原。",
  story:"天下大乱时，曹操把受欺负的小皇帝接到许昌保护起来，这样他号令各地就有了名正言顺的理由，大家叫这招“挟天子以令诸侯”。曹操还特别爱惜人才，谁有本事就用谁，所以他的队伍越来越强，慢慢统一了北方。",
  fact:"曹操不但是军事家，还是大诗人，写过著名的《龟虽寿》：“老骥伏枥，志在千里”。",
  mapQ:"曹操把小皇帝接到许昌，请点出今天【河南许昌】（在洛阳东南不远处）：",
@@ -424,9 +507,8 @@ var CHAPTERS=[
 {id:4,book:"第4册",title:"官渡大决战",hero:"郭嘉",heroTitle:"神机妙算鬼才军师",
  power:2,intel:5,lead:4,weapon:"十胜十败兵书",mount:"行军快马",quote:"“兵贵神速，奇袭乌巢，以少胜多！”",
  npcSay:"我是曹操的军师郭嘉！袁绍兵多粮多，我们人少粮少，你猜怎么反败为胜？",
- npcGood:"一点就通！打蛇打七寸，打仗先烧粮仓，你也是小军师！",
- npcBad:"提示你一下：大军每天都要吃饭，没有粮食可怎么打仗呢？",
- placeA:"官渡",placeM:"河南中牟",pinXY:[304,136],
+ placeA:"官渡",placeM:"河南中牟",pinXY:[312,132],labelOffset:[26,-12],
+ geoNote:"古官渡位于今河南省郑州市中牟县东北，是扼守黄河南岸的要道。",
  story:"北方大军阀袁绍兵多粮多，带着大军来打曹操。曹操兵少粮缺，危急关头得到了一个绝密消息：袁绍的粮食全堆在乌巢！曹操亲自带兵连夜偷袭乌巢，一把火烧光了袁绍的粮仓。袁绍大军没饭吃，瞬间乱了阵脚，曹操以少胜多赢下大决战！",
  fact:"郭嘉是曹操最信任的谋士，帮曹操分析了袁绍的弱点，坚定了曹操决战的信心。",
  mapQ:"官渡之战发生在黄河边，请点出今天【河南中牟】一带：",
@@ -439,9 +521,8 @@ var CHAPTERS=[
 {id:5,book:"第5册",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"卧龙先生·智慧军师",
  power:2,intel:5,lead:5,weapon:"白羽扇",mount:"四轮木牛车",quote:"“功盖三分国，名成八阵图。”",
  npcSay:"摇起鹅毛扇~我是诸葛亮。刘备皇叔来了三次才见到我，考考你其中的门道！",
- npcGood:"哈哈，聪慧过人！刘备的诚心和耐心，才是最打动我的地方。",
- npcBad:"别慌，摇一摇鹅毛扇再想想——刘备前两次来可都扑空了哦。",
- placeA:"隆中",placeM:"湖北襄阳",pinXY:[272,174],
+ placeA:"隆中",placeM:"湖北襄阳",pinXY:[266,174],labelOffset:[-24,14],
+ geoNote:"古荆州隆中，今为湖北省襄阳市古隆中风景区，位于汉江之畔。",
  story:"刘备缺少出主意的军师，听说隆中住着聪明绝顶的“卧龙”诸葛亮，就带着关羽、张飞去请他。第一次没见到，第二次又扑空，第三次刘备站在门外耐心等诸葛亮睡醒午觉。诸葛亮被这份诚心感动，决定出山帮忙，还为刘备画出了未来“三分天下”的蓝图！",
  fact:"诸葛亮出山时才27岁，住在草房子里读书种地，外号“卧龙先生”。",
  mapQ:"诸葛亮隐居的隆中，请点出今天【湖北襄阳】（在长江北边不远）：",
@@ -454,9 +535,8 @@ var CHAPTERS=[
 {id:6,book:"第6册",title:"赤壁之战",hero:"周瑜",heroTitle:"风度翩翩大都督",
  power:4,intel:5,lead:5,weapon:"古锭刀 · 帅印",mount:"东吴大楼船",quote:"“谈笑间，樯橹灰飞烟灭！”",
  npcSay:"我是东吴大都督周瑜！曹操号称八十万大军压境，看我们孙刘联军如何破敌！",
- npcGood:"痛快！火借风势，把曹军战船烧得干干净净，你真是我的知音！",
- npcBad:"再瞧瞧长江上的风向！北方士兵不习惯坐船，又刮起了东南风……",
- placeA:"赤壁",placeM:"湖北赤壁",pinXY:[295,198],
+ placeA:"赤壁",placeM:"湖北赤壁",pinXY:[296,198],labelOffset:[0,20],
+ geoNote:"古赤壁战场位于长江南岸，今为湖北省咸宁市代管的赤壁市。",
  story:"统一北方后，曹操带大军南下。孙权和刘备决定联手，在长江边的赤壁迎战。吴国大都督周瑜发现曹军北方人不习惯坐船，还用铁索把战船连在一起。于是联军用计假装投降，趁着夜里刮起东南风，放火船冲进曹军船队，大火借风势烧退了曹操！",
  fact:"大家常说诸葛亮“借东风”，其实是因为他精通天文气象，算准了冬天长江边偶尔会刮东南风。",
  mapQ:"赤壁之战发生在长江南岸，请点出今天【湖北赤壁】（紧贴长江边）：",
@@ -469,9 +549,8 @@ var CHAPTERS=[
 {id:7,book:"第7册",title:"刘备入蜀",hero:"赵云",heroTitle:"一身是胆常胜将军",
  power:5,intel:4,lead:4,weapon:"龙胆亮银枪",mount:"照夜玉狮子",quote:"“吾乃常山赵子龙！一身是胆！”",
  npcSay:"枪出如龙！我是赵云赵子龙，跟着主公刘备来到富饶的四川，准备好了吗？",
- npcGood:"好身手！文武双全，不愧是能跟着主公闯天下的小英雄！",
- npcBad:"稳住阵脚！想想成都平原为什么被称为“天府之国”？",
- placeA:"成都",placeM:"四川成都",pinXY:[196,204],
+ placeA:"益州成都",placeM:"四川成都",pinXY:[196,204],labelOffset:[0,20],
+ geoNote:"古为蜀汉都城成都，今为四川省省会成都市，素有“天府之国”美誉。",
  story:"赤壁之战后，刘备按诸葛亮的规划向西发展，来到了土地肥沃、物产丰富的益州（今天的四川）。勇猛又细心的赵云多次保护大家化险为夷，还曾在乱军中单枪匹马救出小主人刘禅。最终刘备在成都站稳脚跟，建立了蜀汉，实现了桃园梦想的第一步！",
  fact:"四川成都平原自古水旱从人、粮食充足，被人们赞美为“天府之国”。",
  mapQ:"刘备建立蜀汉的都城成都，请点出西南方的【四川成都】：",
@@ -484,9 +563,8 @@ var CHAPTERS=[
 {id:8,book:"第8册",title:"三分天下",hero:"司马懿",heroTitle:"沉着冷静的大谋略家",
  power:3,intel:5,lead:5,weapon:"狼顾兵法卷",mount:"乌骓战马",quote:"“沉住气，比耐心，笑到最后才是真本事！”",
  npcSay:"我是魏国统帅司马懿，也是诸葛亮最敬重的对手。最后一关，敢来终极对决吗？",
- npcGood:"佩服！你已经通晓了整个三国的大局，小主公请受我一拜！",
- npcBad:"沉住气再想想！三国鼎立的三个国家都定都在哪里呢？",
- placeA:"建业与汉中",placeM:"江苏南京",pinXY:[356,184],
+ placeA:"吴都建业",placeM:"江苏南京",pinXY:[362,182],labelOffset:[12,-14],
+ geoNote:"古为东吴都城建业，今为江苏省省会南京市，位于长江下游。",
  story:"公元220年以后，天下正式分成三个国家：北方的魏、西南的蜀汉、东南的吴，这就叫“三国鼎立”。蜀汉丞相诸葛亮为了完成刘备的愿望，写下《出师表》多次北伐，与魏国的司马懿斗智斗勇，直到累倒在军营里。三国的故事虽然落幕，但英雄们的智慧与精神一直流传到今天！",
  fact:"从桃园结义到三国鼎立，大约经过了40年——比爸爸妈妈的年龄还要长一点呢！",
  mapQ:"最后一题！吴国的都城“建业”，请点出长江下游的【江苏南京】：",
@@ -499,40 +577,24 @@ var CHAPTERS=[
 ];
 
 var MAP_CITIES=[
-  {name:"河北涿州",label:"涿州",x:322,y:92},
-  {name:"河南洛阳",label:"洛阳",x:282,y:135},
-  {name:"河南中牟",label:"官渡/中牟",x:304,y:136},
-  {name:"河南许昌",label:"许昌",x:296,y:148},
-  {name:"湖北襄阳",label:"襄阳/隆中",x:272,y:174},
-  {name:"湖北赤壁",label:"赤壁",x:295,y:198},
+  {name:"河北涿州",label:"涿州",x:326,y:88},
+  {name:"河南洛阳",label:"洛阳",x:274,y:134},
+  {name:"河南中牟",label:"官渡/中牟",x:312,y:132},
+  {name:"河南许昌",label:"许昌",x:296,y:152},
+  {name:"湖北襄阳",label:"襄阳/隆中",x:266,y:174},
+  {name:"湖北赤壁",label:"赤壁",x:296,y:198},
   {name:"四川成都",label:"成都",x:196,y:204},
-  {name:"江苏南京",label:"南京/建业",x:356,y:184}
+  {name:"江苏南京",label:"南京/建业",x:362,y:182}
 ];
 
-
 var HERO_AVATARS = {
-  // 1. 刘备：双股剑/仁义皇叔，帝王冕冠/汉室发冠，大耳垂肩，温暖微笑
   "刘备": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FDECE9"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#C83A2B"/><path d="M36 70 L50 84 L64 70" fill="none" stroke="#F6C84C" stroke-width="3"/><ellipse cx="26" cy="52" rx="6" ry="11" fill="#F8CFA9"/><ellipse cx="74" cy="52" rx="6" ry="11" fill="#F8CFA9"/><circle cx="50" cy="50" r="24" fill="#FAD7B8"/><path d="M26 44 C26 26, 74 26, 74 44 C70 36, 30 36, 26 44 Z" fill="#2B2623"/><rect x="33" y="20" width="34" height="12" rx="4" fill="#D99B26" stroke="#8C5808" stroke-width="1.5"/><circle cx="50" cy="26" r="3" fill="#C83A2B"/><circle cx="41" cy="48" r="3" fill="#222"/><circle cx="59" cy="48" r="3" fill="#222"/><circle cx="42" cy="47" r="1" fill="#fff"/><circle cx="60" cy="47" r="1" fill="#fff"/><circle cx="35" cy="54" r="3.5" fill="#F49B8C" opacity="0.6"/><circle cx="65" cy="54" r="3.5" fill="#F49B8C" opacity="0.6"/><path d="M44 58 Q50 64 56 58" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 2. 吕布：紫金冠 + 两根长长的雉鸡翎（标志性特征！），英气剑眉，红战袍
   "吕布": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E8EFF7"/><path d="M36 22 Q16 6 10 22" fill="none" stroke="#C83A2B" stroke-width="3" stroke-linecap="round"/><path d="M64 22 Q84 6 90 22" fill="none" stroke="#C83A2B" stroke-width="3" stroke-linecap="round"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#2B5B84"/><path d="M32 72 L50 86 L68 72" fill="#D99B26"/><circle cx="50" cy="52" r="23" fill="#F7CFAF"/><path d="M27 45 C28 28, 72 28, 73 45 Z" fill="#222"/><polygon points="37,29 50,15 63,29" fill="#F2C94C" stroke="#B7791F" stroke-width="1.5"/><path d="M35 43 L45 46" stroke="#222" stroke-width="2.8" stroke-linecap="round"/><path d="M65 43 L55 46" stroke="#222" stroke-width="2.8" stroke-linecap="round"/><circle cx="41" cy="50" r="3" fill="#222"/><circle cx="59" cy="50" r="3" fill="#222"/><path d="M44 61 Q50 58 56 61" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 3. 曹操：魏武帝王冠/丞相高冠，八字须，霸气自信笑容
   "曹操": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E3F2EE"/><path d="M20 88 C24 68, 76 68, 78 88 Z" fill="#1F2D3D"/><path d="M36 70 L50 85 L64 70" fill="none" stroke="#F2C94C" stroke-width="3"/><circle cx="50" cy="52" r="23" fill="#F5CBA7"/><rect x="30" y="18" width="40" height="14" rx="3" fill="#1F2D3D" stroke="#F2C94C" stroke-width="2"/><line x1="34" y1="22" x2="34" y2="32" stroke="#F2C94C" stroke-width="1.5"/><line x1="66" y1="22" x2="66" y2="32" stroke="#F2C94C" stroke-width="1.5"/><path d="M35 43 L45 45" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M65 43 L55 45" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M38 58 Q45 55 50 58 Q55 55 62 58" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/><path d="M46 64 Q50 67 54 64" fill="none" stroke="#8C4A32" stroke-width="2" stroke-linecap="round"/></svg>',
-
-  // 4. 郭嘉：儒雅谋士纶巾，清秀俊朗，拿着小书卷/酒葫芦风格，机智眨眼笑
   "郭嘉": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FFF3D4"/><path d="M24 88 C26 68, 74 68, 76 88 Z" fill="#C4821A"/><path d="M42 70 L50 82 L58 70" fill="#FFFDF9"/><circle cx="50" cy="52" r="23" fill="#FBE0C6"/><path d="M28 43 C28 24, 72 24, 72 43 Z" fill="#3B4D61"/><rect x="36" y="22" width="28" height="10" rx="5" fill="#526D82"/><circle cx="50" cy="27" r="3" fill="#F2C94C"/><circle cx="41" cy="49" r="3" fill="#222"/><path d="M55 49 Q59 46 63 49" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="35" cy="55" r="3.5" fill="#F49B8C" opacity="0.55"/><circle cx="65" cy="55" r="3.5" fill="#F49B8C" opacity="0.55"/><path d="M44 59 Q50 65 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 5. 诸葛亮：标志性八卦纶巾 + 白色羽毛扇（放在右下角！），儒雅微笑
   "诸葛亮": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#EEE9FA"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#6C4AB0"/><path d="M40 70 L50 85 L60 70" fill="#fff"/><circle cx="50" cy="52" r="23" fill="#FAD7B8"/><path d="M28 42 C28 22, 72 22, 72 42 Z" fill="#2C3E50"/><rect x="34" y="18" width="32" height="13" rx="4" fill="#34495E" stroke="#F2C94C" stroke-width="1.5"/><circle cx="50" cy="24" r="3.5" fill="#F2C94C"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M45 59 Q50 64 55 59" fill="none" stroke="#8C4A32" stroke-width="2.4" stroke-linecap="round"/><path d="M62 84 C60 68, 78 62, 84 74 C88 82, 74 90, 62 84 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/><line x1="62" y1="84" x2="56" y2="94" stroke="#B7791F" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 6. 周瑜：英俊潇洒东吴大都督，银白头盔配红缨，意气风发
   "周瑜": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FCECE3"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#C05A1E"/><path d="M36 70 L50 84 L64 70" fill="#FDECE9"/><circle cx="50" cy="52" r="23" fill="#FAD7B8"/><path d="M27 44 C27 25, 73 25, 73 44 Z" fill="#D9E2EC" stroke="#829AB1" stroke-width="1.5"/><polygon points="46,24 50,12 54,24" fill="#C83A2B"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><circle cx="42" cy="48" r="1" fill="#fff"/><circle cx="60" cy="48" r="1" fill="#fff"/><path d="M44 59 Q50 65 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 7. 赵云：银甲白袍常胜将军，银色战盔，坚毅阳光笑容
   "赵云": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E3F3EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><path d="M36 70 L50 84 L64 70" fill="#2E7D5B"/><circle cx="50" cy="52" r="23" fill="#F8CFA9"/><path d="M27 44 C27 24, 73 24, 73 44 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/><circle cx="50" cy="24" r="4" fill="#2E7D5B"/><path d="M36 43 L45 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M44 59 Q50 64 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
-
-  // 8. 司马懿：深沉大谋略家，紫红/深褐儒冠，白胡须，沉着微笑
   "司马懿": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#F6E8EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#8A2F4A"/><path d="M38 70 L50 84 L62 70" fill="#F2C94C"/><circle cx="50" cy="51" r="23" fill="#F3C6A5"/><path d="M28 42 C28 24, 72 24, 72 42 Z" fill="#4A2535"/><rect x="36" y="19" width="28" height="11" rx="3" fill="#6D354D" stroke="#F2C94C" stroke-width="1.5"/><path d="M36 43 L45 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M45 63 L50 76 L55 63 Z" fill="#E2E8F0"/><path d="M44 58 Q50 61 56 58" fill="none" stroke="#8C4A32" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
 
@@ -541,6 +603,119 @@ var VOICE_KEY="sanguo_voice_mode_v3";
 var progress={done:{}};
 try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress={done:{}};}}catch(e){progress={done:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
+
+/* Map Era & Zoom State */
+var mapEra="ancient"; // 'ancient' | 'modern'
+var mapZoomed=false;
+var selectedCityId=1;
+
+function setMapEra(era){
+  playTone('click');
+  mapEra=era;
+  document.getElementById('btnEraAncient').className='era-btn ancient'+(era==='ancient'?' active':'');
+  document.getElementById('btnEraModern').className='era-btn modern'+(era==='modern'?' active':'');
+  document.getElementById('worldStage').className='world-stage'+(era==='modern'?' is-modern':'');
+  document.getElementById('layerAncient').style.display=(era==='ancient')?'block':'none';
+  document.getElementById('layerModern').style.display=(era==='modern')?'block':'none';
+  document.getElementById('eraBadgeText').textContent=(era==='ancient')?'约1800年前 · 东汉末年三国时期':'今天的中国 · 省级行政区对照';
+  renderWorldMap();
+}
+
+function toggleMapZoom(){
+  playTone('click');
+  mapZoomed=!mapZoomed;
+  var svg=document.getElementById('worldSvg');
+  var btn=document.getElementById('btnZoomCenter');
+  if(mapZoomed){
+    svg.setAttribute('viewBox','225 75 165 135');
+    btn.classList.add('active');
+    btn.textContent='🗺️ 查看全国地图';
+  }else{
+    svg.setAttribute('viewBox','40 20 430 300');
+    btn.classList.remove('active');
+    btn.textContent='🔍 放大中原战区';
+  }
+}
+
+function selectMapCity(id){
+  playTone('click');
+  selectedCityId=id;
+  renderWorldMap();
+}
+
+function renderWorldMap(){
+  var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0];
+  if(!selectedCityId)selectedCityId=nextCh.id;
+
+  /* 1. Draw chronological route lines connecting all 8 cities */
+  var linesHtml='';
+  for(var i=0;i<CHAPTERS.length-1;i++){
+    var c1=CHAPTERS[i], c2=CHAPTERS[i+1];
+    var bothDone=(progress.done[c1.id] && progress.done[c2.id]);
+    linesHtml+='<line x1="'+c1.pinXY[0]+'" y1="'+c1.pinXY[1]+'" x2="'+c2.pinXY[0]+'" y2="'+c2.pinXY[1]+'" '+
+      'stroke="'+(bothDone?'#197362':'#C4821A')+'" stroke-width="'+(bothDone?'3':'2.2')+'" '+
+      (bothDone?'':'stroke-dasharray="5 5"')+' opacity="'+(bothDone?'0.85':'0.48')+'"/>';
+  }
+  document.getElementById('routeLinesLayer').innerHTML=linesHtml;
+
+  /* 2. Draw 8 interactive city nodes */
+  var nodesHtml=CHAPTERS.map(function(ch,i){
+    var st=progress.done[ch.id];
+    var isCurrent=(!st && ch.id===nextCh.id);
+    var isSel=(ch.id===selectedCityId);
+    var x=ch.pinXY[0], y=ch.pinXY[1];
+    var ox=ch.labelOffset[0], oy=ch.labelOffset[1];
+    var labelTxt=(mapEra==='ancient')?(ch.id+'.'+ch.placeA):(ch.id+'.'+ch.placeM.replace(/河北|河南|湖北|四川|江苏/,''));
+    var fillCol=st?'#197362':(isCurrent?'#C83A2B':COLORS[i]);
+
+    return '<g class="city-node" onclick="selectMapCity('+ch.id+')">'+
+      /* Larger invisible hit target for easy mobile tapping */
+      '<circle cx="'+x+'" cy="'+y+'" r="18" fill="transparent"/>'+
+      ((isCurrent||isSel)?'<circle class="node-pulse" cx="'+x+'" cy="'+y+'" r="10" fill="'+fillCol+'"/>':'')+
+      '<circle cx="'+x+'" cy="'+y+'" r="'+(isSel?9.5:7.5)+'" fill="'+fillCol+'" stroke="#fff" stroke-width="'+(isSel?2.8:2)+'" filter="url(#glowShadow)"/>'+
+      '<text x="'+x+'" y="'+(y+3.2)+'" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">'+ch.id+'</text>'+
+      (st?'<text x="'+(x+7)+'" y="'+(y-6)+'" font-size="11">🚩</text>':'')+
+      (isCurrent?'<text x="'+(x-12)+'" y="'+(y-8)+'" font-size="12">🐎</text>':'')+
+      '<g transform="translate('+(x+ox)+','+(y+oy)+')">'+
+        '<rect x="-26" y="-8" width="52" height="15" rx="7.5" fill="'+(isSel?'#222826':'rgba(255,255,255,0.92)')+'" stroke="'+(isSel?'#C4821A':'#D5CCB8')+'" stroke-width="1"/>'+
+        '<text x="0" y="2.8" text-anchor="middle" font-size="9.5" font-weight="900" fill="'+(isSel?'#FFF3D4':'#222826')+'">'+labelTxt+'</text>'+
+      '</g>'+
+    '</g>';
+  }).join('');
+  document.getElementById('worldNodesLayer').innerHTML=nodesHtml;
+
+  /* 3. Quick-select horizontal chip strip */
+  document.getElementById('quickStrip').innerHTML=CHAPTERS.map(function(ch){
+    var st=progress.done[ch.id];
+    var isSel=(ch.id===selectedCityId);
+    var name=(mapEra==='ancient')?ch.placeA:ch.placeM;
+    return '<button type="button" class="q-chip'+(isSel?' active':'')+(st?' done':'')+'" onclick="selectMapCity('+ch.id+')">'+
+      (st?'🚩 ':'')+'第'+ch.id+'关·'+name+'</button>';
+  }).join('');
+
+  /* 4. Selected City Detail Card */
+  var selCh=CHAPTERS.filter(function(c){return c.id===selectedCityId;})[0]||CHAPTERS[0];
+  var selIdx=CHAPTERS.indexOf(selCh);
+  var selStars=progress.done[selCh.id];
+  document.getElementById('cityPreview').innerHTML=
+    '<div class="city-preview-top">'+
+      '<div class="city-num" style="background:'+COLORS[selIdx]+'"><span>'+selCh.id+'</span><small>'+selCh.book+'</small></div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">'+
+          '<h3 style="font-size:18px">'+selCh.title+' · 守护将：'+selCh.hero+'</h3>'+
+          (selStars?'<span style="color:var(--gold);font-size:14px">'+"★★★".slice(0,selStars)+"☆☆☆".slice(0,3-selStars)+'</span>':'<span style="font-size:12px;color:var(--red);font-weight:900">待探索</span>')+
+        '</div>'+
+        '<div class="city-geo-compare">'+
+          '<span class="geo-pill anc">📜 三国古地名：'+selCh.placeA+'</span>'+
+          '<span class="geo-pill mod">📍 现代位置：'+selCh.placeM+'</span>'+
+        '</div>'+
+        '<p style="margin:5px 0 0;font-size:13px;color:var(--muted)">'+selCh.geoNote+'</p>'+
+      '</div>'+
+    '</div>'+
+    '<button type="button" class="btn btn-primary" onclick="startChapter('+selCh.id+')">'+
+      (selStars?('再次进入【'+selCh.placeA+'】重温故事 ▶'):('出发前往【'+selCh.placeA+' · '+selCh.title+'】闯关 ▶'))+
+    '</button>';
+}
 
 /* Web Audio Sound Effects */
 var audioCtx=null;
@@ -620,9 +795,7 @@ function fireConfetti(){
   draw();
 }
 
-/* =========================================================
-   Reliable Domestic Online TTS + Warm Local Voice Fallback
-   ========================================================= */
+/* Voice Engine */
 var VOICE_MODES=[
   {id:"online_gentle",label:"在线女声 · 温柔慢速（推荐）",tag:"国内直连",spd:4,localRate:0.88,localPitch:1.10},
   {id:"online_normal",label:"在线女声 · 标准语速",tag:"清晰",spd:5,localRate:0.96,localPitch:1.06},
@@ -631,21 +804,15 @@ var VOICE_MODES=[
 ];
 
 var selectedVoiceMode="online_gentle";
-try{
-  var svm=localStorage.getItem(VOICE_KEY);
-  if(svm)selectedVoiceMode=svm;
-}catch(e){}
+try{var svm=localStorage.getItem(VOICE_KEY); if(svm)selectedVoiceMode=svm;}catch(e){}
 
 var readerAudio=document.getElementById('readerAudio');
 var readToken=0, activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:0,playing:false};
 
 function getModeCfg(){
-  for(var i=0;i<VOICE_MODES.length;i++){
-    if(VOICE_MODES[i].id===selectedVoiceMode)return VOICE_MODES[i];
-  }
+  for(var i=0;i<VOICE_MODES.length;i++){if(VOICE_MODES[i].id===selectedVoiceMode)return VOICE_MODES[i];}
   return VOICE_MODES[0];
 }
-
 function setReadBtn(btn,playing){
   if(!btn)return;
   btn.classList.toggle('playing',playing);
@@ -659,8 +826,7 @@ function clearReadUI(){
   activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:readToken,playing:false};
 }
 function showReadToast(msg){
-  var t=document.getElementById('readToast');
-  if(!t)return;
+  var t=document.getElementById('readToast'); if(!t)return;
   t.textContent=msg; t.className='show';
   clearTimeout(showReadToast._t);
   showReadToast._t=setTimeout(function(){t.className='';},3400);
@@ -678,9 +844,21 @@ function cleanReadText(el){
           .replace(/[★☆🚩🔊💡🎯📍🎉💪💬🪶]/g,'')
           .replace(/\s+/g,' ').trim();
 }
+
+function fixPronunciation(text){
+  if(!text)return '';
+  return text
+    .replace(/的卢/g, '帝卢')
+    .replace(/单骑/g, '单奇')
+    .replace(/长坂/g, '常坂')
+    .replace(/乐进/g, '岳进')
+    .replace(/裨将/g, '皮将')
+    .replace(/骁将/g, '肖将')
+    .replace(/纶巾/g, '关巾');
+}
+
 function splitReadChunks(text){
-  var chunks=[];
-  if(!text)return chunks;
+  var chunks=[]; if(!text)return chunks;
   var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];
   var buf='';
   for(var i=0;i<parts.length;i++){
@@ -691,19 +869,12 @@ function splitReadChunks(text){
   if(buf)chunks.push(buf);
   return chunks;
 }
-
 function speakLocalChunk(chunk,token){
   try{
-    if(!('speechSynthesis' in window)){
-      stopReading();
-      showReadToast('当前浏览器暂不支持语音，请检查网络后再试');
-      return;
-    }
+    if(!('speechSynthesis' in window)){stopReading();showReadToast('当前浏览器暂不支持语音，请检查网络后再试');return;}
     var cfg=getModeCfg();
     var u=new SpeechSynthesisUtterance(chunk);
-    u.lang='zh-CN';
-    u.rate=cfg.localRate;
-    u.pitch=cfg.localPitch;
+    u.lang='zh-CN'; u.rate=cfg.localRate; u.pitch=cfg.localPitch;
     var voices=speechSynthesis.getVoices()||[];
     var best=null;
     for(var i=0;i<voices.length;i++){
@@ -719,25 +890,16 @@ function speakLocalChunk(chunk,token){
     speechSynthesis.speak(u);
   }catch(e){stopReading();}
 }
-
 function fallbackToLocal(token){
   if(activeRead.token!==token||!activeRead.playing)return;
-  activeRead.mode='local';
-  playReadNext();
+  activeRead.mode='local'; playReadNext();
 }
-
 function playReadNext(){
   if(!activeRead.playing)return;
   if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}
   var token=activeRead.token, chunk=activeRead.chunks[activeRead.idx];
   var cfg=getModeCfg();
-
-  if(activeRead.mode==='local'){
-    speakLocalChunk(chunk,token);
-    return;
-  }
-
-  /* Reliable Domestic Online TTS Endpoint */
+  if(activeRead.mode==='local'){speakLocalChunk(chunk,token);return;}
   var url='https://fanyi.baidu.com/gettts?lan=zh&spd='+cfg.spd+'&source=web&text='+encodeURIComponent(chunk);
   try{
     readerAudio.src=url;
@@ -745,13 +907,10 @@ function playReadNext(){
     if(pr&&pr.catch)pr.catch(function(){fallbackToLocal(token);});
   }catch(e){fallbackToLocal(token);}
 }
-
 function startReading(btn,el,rawText){
   var wasActive=(activeRead.btn===btn&&activeRead.playing);
-  stopReading();
-  if(wasActive)return;
-  var text=rawText||cleanReadText(el);
-  if(!text)return;
+  stopReading(); if(wasActive)return;
+  var text=fixPronunciation(rawText||cleanReadText(el)); if(!text)return;
   var cfg=getModeCfg();
   var isLocalMode=(cfg.id.indexOf('local')===0);
   activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,mode:isLocalMode?'local':'online',token:readToken,playing:true};
@@ -759,7 +918,6 @@ function startReading(btn,el,rawText){
   if(btn)setReadBtn(btn,true);
   playReadNext();
 }
-
 function toggleRead(btn,id){startReading(btn,document.getElementById(id));}
 function toggleReadSibling(btn){var row=btn.parentElement;var el=row?row.querySelector('.opt'):null;startReading(btn,el);}
 function readCurrent(btn,id){if(!cur)return;startReading(btn,document.getElementById(id));}
@@ -770,11 +928,9 @@ function readReward(btn){startReading(btn,document.getElementById('rewardTextWra
 readerAudio.addEventListener('ended',function(){if(activeRead.playing&&activeRead.mode==='online'){activeRead.idx++;playReadNext();}});
 readerAudio.addEventListener('error',function(){if(activeRead.playing&&activeRead.mode==='online')fallbackToLocal(activeRead.token);});
 
-/* Voice Modal Controls */
 function openVoiceModal(){
   playTone('click');
-  var listEl=document.getElementById('voiceList');
-  listEl.innerHTML=VOICE_MODES.map(function(v){
+  document.getElementById('voiceList').innerHTML=VOICE_MODES.map(function(v){
     var isSel=(v.id===selectedVoiceMode);
     return '<button type="button" class="voice-item '+(isSel?'active':'')+'" data-vid="'+v.id+'" onclick="selectVoice(this)">'+
       '<span>'+v.label+'<span class="voice-tag">'+v.tag+'</span></span>'+
@@ -785,12 +941,10 @@ function openVoiceModal(){
 }
 function closeVoiceModal(){stopReading();document.getElementById('voiceModal').classList.remove('open');}
 function selectVoice(btn){
-  var vid=btn.getAttribute('data-vid');
-  if(!vid)return;
+  var vid=btn.getAttribute('data-vid'); if(!vid)return;
   selectedVoiceMode=vid;
   try{localStorage.setItem(VOICE_KEY,vid);}catch(e){}
-  openVoiceModal();
-  testCurrentVoice();
+  openVoiceModal(); testCurrentVoice();
 }
 function testCurrentVoice(){
   startReading(null,null,"小探险家你好！我是你的三国故事向导，我们一起出发吧！");
@@ -806,7 +960,7 @@ function getRankInfo(stars){
 function totalStars(){var s=0;for(var k in progress.done)s+=progress.done[k];return s;}
 function doneCount(){return Object.keys(progress.done).length;}
 
-/* Render Adventure Map & Album */
+/* Render All UI */
 function renderAll(){
   var dc=doneCount(), stars=totalStars();
   var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0];
@@ -814,28 +968,10 @@ function renderAll(){
   document.getElementById("statStars").textContent=stars+" ★";
   document.getElementById("statCards").textContent=dc+" / 8";
   document.getElementById("rankBadge").textContent="🎖️ "+getRankInfo(stars).title;
-  document.getElementById("continueBtn").textContent=dc===8?"重新回味第1关 ▶":("继续闯第"+nextCh.id+"关 ▶");
+  document.getElementById("continueBtn").textContent=dc===8?"重新回味第1关 ▶":("继续闯第"+nextCh.id+"关（"+nextCh.placeA+"）▶");
   document.getElementById("finishBanner").className=dc===8?"show":"";
 
-  document.getElementById("chapterList").innerHTML=CHAPTERS.map(function(ch,i){
-    var st=progress.done[ch.id];
-    var isCurrent=(!st && ch.id===nextCh.id);
-    var side=(i%2===0)?"left":"right";
-    return '<div class="node-row '+side+'">'+
-      '<div class="node-card '+(st?'done':'')+(isCurrent?' current':'')+'" onclick="startChapter('+ch.id+')">'+
-        (isCurrent?'<span class="carriage-tag">🐎 小马车在此</span>':'')+
-        '<div class="node-badge" style="background:'+COLORS[i]+'">'+
-          (st?'<span class="flag-pin">🚩</span>':'')+
-          '<span>'+ch.id+'</span><small>'+ch.book+'</small>'+
-        '</div>'+
-        '<div class="node-info">'+
-          '<h3>'+ch.title+' <span style="font-size:12px;color:var(--muted);font-weight:700">· '+ch.placeA+'</span></h3>'+
-          '<div class="sub">'+(st?'已获得【'+ch.hero+'】卡 · 点此再玩一次':'守护英雄：'+ch.hero+'（点击开始探险）')+'</div>'+
-          (st?'<div class="node-stars">'+"★★★".slice(0,st)+"☆☆☆".slice(0,3-st)+'</div>':'')+
-        '</div>'+
-      '</div>'+
-    '</div>';
-  }).join("");
+  renderWorldMap();
 
   document.getElementById("album").innerHTML=CHAPTERS.map(function(ch,i){
     var got=!!progress.done[ch.id];
@@ -847,8 +983,8 @@ function renderAll(){
         '<div class="flip-front '+(got?'unlocked':'locked')+'">'+
           '<div class="collect-face" style="background:'+COLORS[i]+'">'+(got?(HERO_AVATARS[ch.hero]||ch.hero.charAt(0)):'?')+'</div>'+
           '<b style="font-size:16px">'+(got?ch.hero:'第'+ch.id+'关解锁')+'</b>'+
-          '<small style="color:var(--muted);font-size:12px;margin-top:2px">'+(got?ch.heroTitle:'闯关后点亮')+'</small>'+
-          (got?'<span style="margin-top:8px;font-size:11px;color:var(--gold);font-weight:900">👆 点我翻转听台词</span>':'')+
+          '<small style="color:var(--muted);font-size:12px;margin-top:2px">'+(got?ch.heroTitle:'攻克'+ch.placeA+'后点亮')+'</small>'+
+          (got?'<span style="margin-top:8px;font-size:11px;color:var(--gold);font-weight:900">👆 点我翻转看神兵与台词</span>':'')+
         '</div>'+
         '<div class="flip-back">'+
           '<b style="font-size:15px;color:'+COLORS[i]+'">'+ch.hero+' · 武将档案</b>'+
@@ -916,13 +1052,15 @@ function handlePinClick(pinEl){
 function startChapter(id){
   playTone('click');
   stopReading();
+  selectedCityId=id;
+  renderWorldMap();
   cur=CHAPTERS.filter(function(c){return c.id===id;})[0];
   mapAnswered=false; mapCorrect=false; lifelineUsed=false;
   quizState=cur.quiz.map(function(){return {answered:false,correct:false};});
 
   var area=document.getElementById("playArea"); area.className="card pad open";
   document.getElementById("playTitle").textContent="第"+cur.id+"关 · "+cur.title;
-  document.getElementById("playSub").textContent=cur.book+" · 古地名【"+cur.placeA+"】";
+  document.getElementById("playSub").textContent=cur.book+" · 古地名【"+cur.placeA+"】➔ 今【"+cur.placeM+"】";
   document.getElementById("playStory").textContent=cur.story;
   document.getElementById("playFact").innerHTML="<b>💡 历史小锦囊：</b>"+cur.fact;
 
@@ -1076,7 +1214,13 @@ document.getElementById("finishBtn").addEventListener("click",function(){
   var stars=parseInt(this.getAttribute("data-stars")||"1",10);
   var prev=progress.done[cur.id]||0;
   if(stars>prev)progress.done[cur.id]=stars;
-  save(); renderAll();
+  save();
+
+  /* Advance selectedCityId to next unplayed stage on the map */
+  var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0];
+  if(nextCh)selectedCityId=nextCh.id;
+
+  renderAll();
 
   var newStars=totalStars();
   var newRank=getRankInfo(newStars);
@@ -1101,7 +1245,7 @@ document.getElementById("continueBtn").addEventListener("click",function(){
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
   playTone('bad'); stopReading();
-  progress={done:{}}; save(); renderAll();
+  progress={done:{}}; save(); selectedCityId=1; renderAll();
   document.getElementById("playArea").className="card pad";
   closeParentModal();
   showReadToast("进度已清空，重新开始探险吧！");
