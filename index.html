@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>三国游历大闯关 · 冒险版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFECE4; --card:#FFFDF9; --card2:#F6F1E6; --ink:#222826; --muted:#636B67;
+  --line:#DFD7C8; --red:#C83A2B; --red-soft:#FDECE9; --teal:#197362; --teal-soft:#E0F2ED;
+  --gold:#C4821A; --gold-soft:#FFF3D4; --blue:#2B5B84; --blue-soft:#E5EFF7;
+  --shadow:0 8px 24px rgba(45,35,20,.09); --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141816; --card:#1E2421; --card2:#262E2A; --ink:#F2EFE9; --muted:#A5AEA9;
+  --line:#353F3A; --red-soft:#3D211E; --teal-soft:#1B362F; --gold-soft:#3D3014; --blue-soft:#1D2E3F;
+  --shadow:0 8px 24px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),24px)}
+button{min-height:44px;font-family:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.3;margin:0}
+
+/* Top Bar & Hero */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.rank-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#B7791F,#D99B26);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:900;box-shadow:0 3px 10px rgba(183,121,31,.28)}
+.parent-btn{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+
+.hero{background:linear-gradient(135deg,#183E34,#1D7868 58%,#2C5982);color:#fff;border-radius:24px;padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"三国";position:absolute;right:-6px;top:-18px;font-family:"Noto Serif SC",serif;font-size:115px;font-weight:900;opacity:.09;line-height:1;pointer-events:none}
+.hero .kicker{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.hero h1{font-size:28px;font-weight:900;margin:8px 0 6px}
+.hero p{margin:0;color:#E3F4ED;font-size:14px;max-width:34em}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:12px;color:#D4ECE2}
+
+/* Sections & Cards */
+section{margin-top:20px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sec-head h2{font-size:21px}
+.sec-head p{margin:0;color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+
+/* Buttons */
+.btn{appearance:none;border:0;border-radius:14px;padding:11px 18px;font-size:16px;font-weight:900;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,#D44030,#B82E20);color:#fff;width:100%;box-shadow:0 4px 12px rgba(200,58,43,.28)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-gold{background:linear-gradient(135deg,#D99B26,#B7791F);color:#fff}
+.btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+
+/* S-Path Adventure Map */
+.adventure-map{position:relative;padding:18px 14px 22px;background:radial-gradient(circle at top right,var(--gold-soft),transparent 55%),var(--card);overflow:hidden}
+.road-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.nodes-grid{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
+.node-row{display:flex;width:100%}
+.node-row.left{justify-content:flex-start;padding-left:4%}
+.node-row.right{justify-content:flex-end;padding-right:4%}
+.node-card{width:84%;max-width:440px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;transition:transform .18s,border-color .2s;position:relative;cursor:pointer}
+.node-card:active{transform:scale(.98)}
+.node-card.done{border-color:var(--teal);background:var(--card)}
+.node-card.current{border-color:var(--red);background:var(--card);box-shadow:0 0 0 4px rgba(200,58,43,.15);animation:pulseNode 2s infinite}
+@keyframes pulseNode{0%,100%{box-shadow:0 0 0 4px rgba(200,58,43,.15)}50%{box-shadow:0 0 0 8px rgba(200,58,43,.06)}}
+.node-badge{width:50px;height:50px;flex:0 0 50px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;position:relative}
+.node-badge small{font-size:10px;font-family:"Noto Sans SC",sans-serif;opacity:.9;line-height:1}
+.flag-pin{position:absolute;top:-8px;right:-8px;font-size:18px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.carriage-tag{position:absolute;top:-11px;right:12px;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(200,58,43,.35)}
+.node-info{flex:1;min-width:0}
+.node-info h3{font-size:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.node-info .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.node-stars{color:var(--gold);font-size:14px;letter-spacing:1px}
+
+/* Interactive China Map */
+.china-map-wrap{position:relative;background:linear-gradient(180deg,#E5EFF5,#F2EAD7);border-radius:16px;border:2px solid var(--line);overflow:hidden;margin-top:10px}
+@media (prefers-color-scheme: dark){.china-map-wrap{background:linear-gradient(180deg,#1B2832,#28241B)}}
+.china-svg{display:block;width:100%;height:auto;max-height:310px}
+.map-pin{cursor:pointer;transition:transform .15s}
+.map-pin:hover .pin-dot{r:11}
+.pin-pulse{animation:pinPing 1.6s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pinPing{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.1);opacity:0}}
+.map-toggle-bar{display:flex;gap:8px;padding:10px 12px;background:var(--card2);border-top:1px solid var(--line);align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* Play Area */
+#playArea{display:none;border:2px solid var(--teal)}
+#playArea.open{display:block;animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.step{border-top:1px dashed var(--line);padding:16px 0}
+.step:first-of-type{border-top:0;padding-top:6px}
+.step h4{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
+.step h4 .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-size:14px;font-family:"Noto Sans SC",sans-serif}
+
+/* NPC Dialogue Bubble */
+.npc-box{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.npc-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.npc-speech{flex:1;font-size:14px}
+.npc-speech b{display:block;font-size:13px;color:var(--teal);margin-bottom:2px}
+
+.story{font-size:16px;background:var(--gold-soft);border-radius:16px;padding:14px;border:1px solid rgba(196,130,26,.25)}
+.fact{font-size:14px;color:var(--muted);margin-top:10px;background:var(--card2);padding:10px 12px;border-radius:12px}
+.fact b{color:var(--gold)}
+
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt-row{display:flex;gap:8px;align-items:stretch}
+.opt{flex:1;text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:700;color:var(--ink);transition:all .15s}
+.opt.correct{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.opt.eliminated{opacity:.35;text-decoration:line-through;pointer-events:none}
+
+.lifeline-bar{display:flex;justify-content:space-between;align-items:center;background:var(--blue-soft);padding:10px 12px;border-radius:14px;margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.lifeline-btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:900;min-height:38px}
+.lifeline-btn:disabled{opacity:.45;cursor:not-allowed}
+
+.feedback{font-size:14px;margin-top:8px;padding:10px 12px;border-radius:12px;display:none;font-weight:500}
+.feedback.show{display:block;animation:fadeUp .2s ease}
+.feedback.good{background:var(--teal-soft);border:1px solid rgba(25,115,98,.3)}
+.feedback.bad{background:var(--red-soft);border:1px solid rgba(200,58,43,.3)}
+
+.q{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.q:first-child{margin-top:4px;padding-top:0;border-top:0}
+.q p.qtext{font-weight:900;font-size:16px;margin:0}
+
+.reward{display:none;text-align:center;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--gold-soft),var(--teal-soft));border:2px solid var(--gold)}
+.reward.show{display:block;animation:popIn .35s cubic-bezier(.18,.89,.32,1.28)}
+@keyframes popIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.reward .big{font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900;color:var(--red)}
+.stars{color:var(--gold);font-size:24px;letter-spacing:4px;margin:4px 0}
+
+/* 3D Flip Hero Album */
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.album{grid-template-columns:repeat(2,1fr)}}
+.flip-card{perspective:900px;height:215px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip-card.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:12px 10px;border:2px solid var(--line);background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flip-front.unlocked{background:var(--card);border-color:var(--gold);box-shadow:0 4px 14px rgba(196,130,26,.15)}
+.flip-back{transform:rotateY(180deg);background:var(--card);border-color:var(--teal);justify-content:space-between;padding:12px}
+.collect-face{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:25px;font-weight:900;color:#fff;margin-bottom:6px}
+.flip-front.locked{opacity:.62}
+.flip-front.locked .collect-face{background:#9DA6A2!important}
+.stat-bars{width:100%;font-size:12px;text-align:left}
+.stat-bars div{display:flex;justify-content:space-between;margin:3px 0}
+.stat-bars span.sc{color:var(--gold);letter-spacing:1px}
+.quote-mini{font-size:12px;color:var(--teal);font-weight:700;background:var(--teal-soft);padding:5px 8px;border-radius:8px;width:100%}
+
+/* Read Button */
+.read-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:900;min-height:40px;white-space:nowrap}
+.read-btn.playing{background:var(--red)}
+.read-btn-ghost{background:var(--card2);color:var(--teal);border:1.5px solid var(--teal)}
+.read-btn-ghost.playing{background:var(--red);color:#fff;border-color:var(--red)}
+.read-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.is-reading{outline:3px solid var(--gold)!important;outline-offset:2px}
+
+/* Modal & Toast & Confetti */
+.modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:16px}
+.modal-mask.open{display:flex}
+.modal-box{background:var(--card);border-radius:22px;max-width:460px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.3);animation:popIn .25s ease}
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:99}
+#readToast{position:fixed;left:16px;right:16px;bottom:20px;background:#1E2421;color:#fff;font-size:14px;font-weight:700;padding:12px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:90;text-align:center}
+#readToast.show{opacity:1}
+#finishBanner{display:none;background:linear-gradient(135deg,#C4821A,#C83A2B);color:#fff;border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}
+#finishBanner.show{display:block}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="rank-badge" id="rankBadge">🎖️ 军功：小校尉</div>
+    <button type="button" class="parent-btn" onclick="openParentModal()">📖 家长指南</button>
+  </div>
+
+  <div class="hero">
+    <span class="kicker">三年级三国探险地图 · 语音伴读版</span>
+    <h1>三国游历大闯关</h1>
+    <p id="heroIntro">小探险家你好！从桃园出发，沿着《纵横三国卷》8册的路线闯关：听故事、在地图上找城池、集齐8位传奇英雄卡！</p>
+    <div class="hero-actions">
+      <button type="button" class="read-btn" style="background:#fff;color:#183E34" onclick="toggleRead(this,'heroIntro')" aria-pressed="false">🔊 <span class="read-label">读给我听</span></button>
+      <button type="button" class="btn btn-gold" id="continueBtn" style="padding:8px 16px;font-size:14px;min-height:40px">出发闯第1关 ▶</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b id="statDone">0 / 8</b><span>已插红旗 🚩</span></div>
+      <div class="stat"><b id="statStars">0 ★</b><span>收集星星</span></div>
+      <div class="stat"><b id="statCards">0 / 8</b><span>英雄图鉴</span></div>
+    </div>
+  </div>
+
+  <!-- S-Path Adventure Map -->
+  <section>
+    <div class="sec-head">
+      <h2>🗺️ 寻宝探险路线图</h2>
+      <p>点击闪光的关卡出发吧！</p>
+    </div>
+    <div class="card adventure-map">
+      <svg class="road-svg" viewBox="0 0 400 760" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 110 45 C 320 90, 320 150, 290 190 C 240 240, 80 230, 110 290 C 140 350, 320 340, 290 400 C 260 460, 80 450, 110 510 C 140 570, 320 560, 290 620 C 260 680, 140 690, 120 725" fill="none" stroke="#C4821A" stroke-width="6" stroke-dasharray="10 10" opacity="0.38" stroke-linecap="round"/>
+      </svg>
+      <div class="nodes-grid" id="chapterList"></div>
+    </div>
+  </section>
+
+  <!-- Play Area -->
+  <section id="playSection">
+    <div class="card pad" id="playArea">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <h2 id="playTitle" style="font-size:22px"></h2>
+          <p id="playSub" style="color:var(--muted);margin:3px 0 0;font-size:13px"></p>
+        </div>
+        <button class="btn btn-ghost" id="closePlayBtn" style="padding:6px 12px;font-size:13px;min-height:36px">收起</button>
+      </div>
+
+      <!-- Step 1: Story -->
+      <div class="step">
+        <h4><span class="n">1</span>故事小站 · 听英雄讲故事</h4>
+        <div class="story" id="playStory"></div>
+        <div class="read-row">
+          <button type="button" class="read-btn" onclick="readCurrent(this,'playStory')" aria-pressed="false">🔊 <span class="read-label">读故事给我听</span></button>
+          <button type="button" class="read-btn read-btn-ghost" onclick="readCurrent(this,'playFact')" aria-pressed="false">💡 <span class="read-label">读冷知识</span></button>
+        </div>
+        <p class="fact" id="playFact"></p>
+        <div class="npc-box">
+          <div class="npc-avatar" id="npcAvatar"></div>
+          <div class="npc-speech">
+            <b id="npcName"></b>
+            <span id="npcIntroSpeech"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Interactive China Map Detective -->
+      <div class="step">
+        <h4><span class="n">2</span>地图侦探 · 在中国地图上点出城池</h4>
+        <div class="read-row" style="margin-top:0">
+          <p style="margin:0;font-size:15px;font-weight:700;flex:1" id="mapQText"></p>
+          <button type="button" class="read-btn" onclick="readCurrent(this,'mapQText')" aria-pressed="false">🔊 <span class="read-label">读题目</span></button>
+        </div>
+        <div class="china-map-wrap">
+          <svg class="china-svg" id="chinaSvg" viewBox="0 0 500 340" aria-label="三国古今对照交互地图">
+            <!-- Stylized China Outline -->
+            <path d="M 355 32 L 415 38 L 435 72 L 390 105 L 368 128 L 385 162 L 402 205 L 372 258 L 315 288 L 265 282 L 235 302 L 195 275 L 155 268 L 115 225 L 65 190 L 58 140 L 115 110 L 175 118 L 235 95 L 295 88 L 335 65 Z" fill="#EFE6D1" stroke="#C5B698" stroke-width="2.5"/>
+            <!-- Three Kingdoms Territory Overlays -->
+            <g id="kingdomOverlays">
+              <path d="M 225 98 L 345 85 L 380 145 L 250 165 Z" fill="rgba(43,91,132,0.16)" stroke="rgba(43,91,132,0.4)" stroke-dasharray="4 4"/>
+              <text x="295" y="122" font-size="13" font-weight="900" fill="#2B5B84" opacity="0.75">魏（曹操）</text>
+              <path d="M 155 175 L 245 170 L 235 265 L 155 250 Z" fill="rgba(25,115,98,0.16)" stroke="rgba(25,115,98,0.4)" stroke-dasharray="4 4"/>
+              <text x="172" y="228" font-size="13" font-weight="900" fill="#197362" opacity="0.75">蜀汉（刘备）</text>
+              <path d="M 265 175 L 388 168 L 365 262 L 268 255 Z" fill="rgba(200,58,43,0.14)" stroke="rgba(200,58,43,0.4)" stroke-dasharray="4 4"/>
+              <text x="318" y="232" font-size="13" font-weight="900" fill="#C83A2B" opacity="0.75">吴（孙权）</text>
+            </g>
+            <!-- Yellow River & Yangtze River -->
+            <path d="M 165 145 Q 220 112 265 138 T 365 125" fill="none" stroke="#5B9BD5" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
+            <text x="225" y="114" font-size="10" fill="#3B75A8" font-weight="700">黄河</text>
+            <path d="M 150 205 Q 225 215 285 195 T 388 182" fill="none" stroke="#4A89C8" stroke-width="3.5" opacity="0.75" stroke-linecap="round"/>
+            <text x="275" y="208" font-size="10" fill="#3B75A8" font-weight="700">长江</text>
+            <!-- Interactive City Pins Container -->
+            <g id="mapPinsLayer"></g>
+          </svg>
+          <div class="map-toggle-bar">
+            <span style="font-size:12px;color:var(--muted)">👆 直接戳地图上的闪光圆点，也可以点下方按钮：</span>
+            <button type="button" class="parent-btn" style="font-size:12px;min-height:30px;padding:3px 10px" onclick="toggleKingdomLayer()">切换魏蜀吴边界</button>
+          </div>
+        </div>
+        <div class="opts" id="mapOpts"></div>
+        <div class="feedback" id="mapFeedback"></div>
+        <button type="button" class="read-btn read-btn-ghost" id="mapFeedbackBtn" style="display:none;margin-top:6px" onclick="readMapFeedback(this)">🔊 <span class="read-label">读点评</span></button>
+      </div>
+
+      <!-- Step 3: Quiz with Zhuge Liang Lifeline -->
+      <div class="step">
+        <h4><span class="n">3</span>知识闯关 · 赢取英雄卡</h4>
+        <div class="lifeline-bar">
+          <span style="font-size:13px;font-weight:700;color:var(--blue)">🪶 遇到难题？请诸葛亮帮你排除1个错误答案：</span>
+          <button type="button" class="lifeline-btn" id="lifelineBtn" onclick="useLifeline()">使用锦囊 (剩1次)</button>
+        </div>
+        <div id="quizBox"></div>
+      </div>
+
+      <!-- Reward -->
+      <div class="step">
+        <div class="reward" id="rewardBox">
+          <div id="rewardTextWrap">
+            <div class="big" id="rewardTitle"></div>
+            <p id="rewardText" style="margin:6px 0;font-size:15px"></p>
+            <div class="stars" id="rewardStars"></div>
+          </div>
+          <div class="read-row" style="justify-content:center">
+            <button type="button" class="read-btn" onclick="readReward(this)">🔊 <span class="read-label">读喜报</span></button>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn btn-primary" id="finishBtn" disabled>收下英雄卡并插上红旗 🚩</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Flip Hero Album -->
+  <section>
+    <div class="sec-head">
+      <h2>🃏 我的武将图鉴</h2>
+      <p>点击已解锁卡片，翻转看武力值与台词！</p>
+    </div>
+    <div id="finishBanner">
+      <h3 style="font-size:21px;margin-bottom:4px">🎉 恭喜小主公！你游完了整个三国！</h3>
+      <p style="margin:0;font-size:14px">8位传奇武将全部集齐！快把图鉴翻开给爸爸妈妈展示一下吧！</p>
+    </div>
+    <div class="album" id="album"></div>
+  </section>
+
+</div>
+
+<!-- Parent Guide Modal -->
+<div class="modal-mask" id="parentModal" onclick="if(event.target===this)closeParentModal()">
+  <div class="modal-box">
+    <h3 style="font-size:20px;margin-bottom:8px">📖 给爸爸妈妈的小提示</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0 0 10px">
+      1. <b>节奏建议</b>：不用一次玩完，每天闯 1 关（约 5~8 分钟）刚刚好。<br>
+      2. <b>亲子互动</b>：每关结束后可以问孩子一句：“今天这位英雄，你最佩服他哪一点？”能用自己的话说出来，比背知识点更重要。<br>
+      3. <b>进度保存</b>：闯关进度自动保存在当前手机浏览器本地。
+    </p>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button type="button" class="btn btn-ghost" style="flex:1;font-size:14px;color:var(--red)" id="resetBtn">清空全部进度</button>
+      <button type="button" class="btn btn-teal" style="flex:1;font-size:14px" onclick="closeParentModal()">知道啦</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rank Up Modal -->
+<div class="modal-mask" id="rankModal" onclick="if(event.target===this)closeRankModal()">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:48px;margin-bottom:6px">🏆</div>
+    <h3 style="font-size:22px;color:var(--gold)" id="rankModalTitle">军功晋升！</h3>
+    <p style="font-size:15px;margin:8px 0 16px" id="rankModalDesc"></p>
+    <button type="button" class="btn btn-primary" onclick="closeRankModal()">太棒了，继续探险！</button>
+  </div>
+</div>
+
+<audio id="readerAudio" preload="auto" aria-hidden="true"></audio>
+<div id="readToast" role="status" aria-live="polite"></div>
+
+<script>
+var COLORS=["#C83A2B","#2B5B84","#197362","#C4821A","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
+var CHAPTERS=[
+{id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
+ power:3,intel:4,lead:5,quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
+ npcSay:"我是刘备！当年我和关羽、张飞在桃园结拜，快看看你还记不记得我们的故事？",
+ npcGood:"哈哈！张飞大嗓门夸你真机灵，关羽也捋着胡子点头呢！",
+ npcBad:"别着急，再听我讲一遍桃园的故事，咱们兄弟一起闯过去！",
+ placeA:"涿郡",placeM:"河北涿州",pinXY:[322,92],
+ story:"东汉末年，天下不太平。卖草鞋的年轻人刘备，遇到了红脸长胡子的关羽，还有嗓门特别大的张飞。三个人特别合得来，就在开满桃花的园子里结拜成兄弟，约定有难同当、互相帮助。从这一天起，三兄弟的传奇开始啦！",
+ fact:"刘备年轻时卖草鞋，关羽卖过枣，张飞卖过猪肉——他们都是普通人，靠本事和义气闯天下。",
+ mapQ:"桃园结义发生在涿郡，请点出今天的【河北涿州】（在北方黄河以北哦）：",
+ mapOpts:["河北涿州","四川成都","江苏南京","湖北赤壁"],mapAns:0,
+ quiz:[
+  {q:"桃园里结拜的三兄弟是谁？",opts:["刘备、关羽、张飞","曹操、孙权、周瑜","诸葛亮、赵云、黄忠"],ans:0,why:"刘备是大哥，关羽二弟，张飞三弟。"},
+  {q:"刘备认识关羽、张飞之前是做什么的？",opts:["卖草鞋","当皇帝","教书先生"],ans:0,why:"刘备年轻时靠编草鞋、卖草鞋生活，非常接地气。"},
+  {q:"三兄弟结拜时最重要的约定是什么？",opts:["互相帮助、共同努力","谁跑得快谁当大哥","每天一起吃桃子"],ans:0,why:"他们最看重“义气”：有难同当，有福同享。"}
+ ]},
+{id:2,book:"第2册",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",
+ power:5,intel:2,lead:3,quote:"“人中吕布，马中赤兔，方天画戟在此！”",
+ npcSay:"哼！我乃吕布！除了我的赤兔马，还没人能追上我，敢来接我的招吗？",
+ npcGood:"厉害！连王允的连环计都被你看穿了，有两下子！",
+ npcBad:"哈哈，中计了吧！记住，对付强大的对手，智慧比力气更管用！",
+ placeA:"洛阳",placeM:"河南洛阳",pinXY:[282,135],
+ story:"都城洛阳来了一个凶巴巴的大军阀董卓，他欺负小皇帝，大家都怕他。董卓身边有超级猛将吕布，骑着赤兔马，拿着方天画戟，几乎没人打得过。后来，聪明的大臣王允想出“连环计”，让董卓和吕布闹翻了——对付强大的敌人，智慧比力气更管用！",
+ fact:"“人中吕布，马中赤兔”，说的是吕布和他的红色宝马赤兔都是当时顶尖的。",
+ mapQ:"董卓带兵进入的都城洛阳，请点出今天【河南洛阳】（紧挨着黄河）：",
+ mapOpts:["河南洛阳","四川成都","江苏南京","河北涿州"],mapAns:0,
+ quiz:[
+  {q:"带兵进洛阳、欺负小皇帝的人是谁？",opts:["董卓","刘备","孙权"],ans:0,why:"大军阀董卓进京后横行霸道，让天下更乱了。"},
+  {q:"吕布最有名的宝马叫什么？",opts:["赤兔马","乌骓马","白龙马"],ans:0,why:"赤兔马日行千里，后来还跟过关羽呢。"},
+  {q:"王允对付董卓和吕布，靠的是什么？",opts:["巧妙的计策","比武大会","赛跑比赛"],ans:0,why:"王允用智慧化解了危机，智慧就是超能力！"}
+ ]},
+{id:3,book:"第3册",title:"曹操当家",hero:"曹操",heroTitle:"能文能武的枭雄",
+ power:4,intel:5,lead:5,quote:"“老骥伏枥，志在千里！”",
+ npcSay:"我是曹操！我最喜欢有真本事的小朋友，来看看你懂不懂我的用人之道！",
+ npcGood:"妙极！你果然懂我“唯才是举”的心思！",
+ npcBad:"再想想！我把小皇帝接到许昌，可不只是为了好玩哦。",
+ placeA:"许昌",placeM:"河南许昌",pinXY:[296,148],
+ story:"天下大乱时，曹操把受欺负的小皇帝接到许昌保护起来，这样他号令各地就有了名正言顺的理由，大家叫这招“挟天子以令诸侯”。曹操还特别爱惜人才，谁有本事就用谁，所以他的队伍越来越强，慢慢统一了北方。",
+ fact:"曹操不但是军事家，还是大诗人，写过著名的《龟虽寿》：“老骥伏枥，志在千里”。",
+ mapQ:"曹操把小皇帝接到许昌，请点出今天【河南许昌】（在洛阳东南不远处）：",
+ mapOpts:["河南许昌","湖北襄阳","四川成都","陕西汉中"],mapAns:0,
+ quiz:[
+  {q:"“挟天子以令诸侯”说的是谁的做法？",opts:["曹操","张飞","周瑜"],ans:0,why:"曹操迎接汉献帝到许昌，借皇帝的名义号令四方。"},
+  {q:"曹操除了带兵打仗，还特别擅长什么？",opts:["写诗","做木匠","养蜜蜂"],ans:0,why:"曹操和儿子曹丕、曹植都是历史上有名的大诗人。"},
+  {q:"曹操的队伍为什么能越来越强大？",opts:["爱惜人才，有本事就用","运气一直特别好","别人都主动认输"],ans:0,why:"不看出身、只看本事，让很多高手都来投奔曹操。"}
+ ]},
+{id:4,book:"第4册",title:"官渡大决战",hero:"郭嘉",heroTitle:"神机妙算鬼才军师",
+ power:2,intel:5,lead:4,quote:"“兵贵神速，奇袭乌巢，以少胜多！”",
+ npcSay:"我是曹操的军师郭嘉！袁绍兵多粮多，我们人少粮少，你猜怎么反败为胜？",
+ npcGood:"一点就通！打蛇打七寸，打仗先烧粮仓，你也是小军师！",
+ npcBad:"提示你一下：大军每天都要吃饭，没有粮食可怎么打仗呢？",
+ placeA:"官渡",placeM:"河南中牟",pinXY:[304,136],
+ story:"北方大军阀袁绍兵多粮多，带着大军来打曹操。曹操兵少粮缺，危急关头得到了一个绝密消息：袁绍的粮食全堆在乌巢！曹操亲自带兵连夜偷袭乌巢，一把火烧光了袁绍的粮仓。袁绍大军没饭吃，瞬间乱了阵脚，曹操以少胜多赢下大决战！",
+ fact:"郭嘉是曹操最信任的谋士，帮曹操分析了袁绍的弱点，坚定了曹操决战的信心。",
+ mapQ:"官渡之战发生在黄河边，请点出今天【河南中牟】一带：",
+ mapOpts:["河南中牟","江苏南京","四川成都","湖北赤壁"],mapAns:0,
+ quiz:[
+  {q:"官渡之战中，曹操打败的强大对手是谁？",opts:["袁绍","刘备","孙权"],ans:0,why:"袁绍当时在北方兵力最强，但骄傲不听劝告。"},
+  {q:"曹操扭转战局的关键一招是什么？",opts:["夜袭乌巢，烧掉粮仓","挖了一条大河","请来大象帮忙"],ans:0,why:"烧掉乌巢粮仓，直接让袁绍的大军不战自乱。"},
+  {q:"官渡之战是中国历史上著名的什么战役？",opts:["以少胜多","双方没打就回家","打了一百年"],ans:0,why:"兵力少的一方靠精准情报和果断行动赢了兵多的一方。"}
+ ]},
+{id:5,book:"第5册",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"卧龙先生·智慧军师",
+ power:2,intel:5,lead:5,quote:"“天下大势，我坐在草庐里就已经看清楚啦！”",
+ npcSay:"摇起鹅毛扇~我是诸葛亮。刘备皇叔来了三次才见到我，考考你其中的门道！",
+ npcGood:"哈哈，聪慧过人！刘备的诚心和耐心，才是最打动我的地方。",
+ npcBad:"别慌，摇一摇鹅毛扇再想想——刘备前两次来可都扑空了哦。",
+ placeA:"隆中",placeM:"湖北襄阳",pinXY:[272,174],
+ story:"刘备缺少出主意的军师，听说隆中住着聪明绝顶的“卧龙”诸葛亮，就带着关羽、张飞去请他。第一次没见到，第二次又扑空，第三次刘备站在门外耐心等诸葛亮睡醒午觉。诸葛亮被这份诚心感动，决定出山帮忙，还为刘备画出了未来“三分天下”的蓝图！",
+ fact:"诸葛亮出山时才27岁，住在草房子里读书种地，外号“卧龙先生”。",
+ mapQ:"诸葛亮隐居的隆中，请点出今天【湖北襄阳】（在长江北边不远）：",
+ mapOpts:["湖北襄阳","河南洛阳","四川成都","河北涿州"],mapAns:0,
+ quiz:[
+  {q:"刘备一共去了几次才请到诸葛亮？",opts:["三次","一次","十次"],ans:0,why:"成语“三顾茅庐”就是这么来的，比喻真心实意请人才。"},
+  {q:"诸葛亮隐居时的外号叫什么？",opts:["卧龙","飞虎","神算子"],ans:0,why:"“卧龙”意思是藏在山里的巨龙，一出山就会一飞冲天。"},
+  {q:"刘备最终请动诸葛亮，靠的是什么？",opts:["诚心和耐心","送了很多金子","比武赢了他"],ans:0,why:"第三次大雪天还耐心等他睡醒，特别有诚意。"}
+ ]},
+{id:6,book:"第6册",title:"赤壁之战",hero:"周瑜",heroTitle:"风度翩翩大都督",
+ power:4,intel:5,lead:5,quote:"“万事俱备，只欠东风，看我火烧赤壁！”",
+ npcSay:"我是东吴大都督周瑜！曹操号称八十万大军压境，看我们孙刘联军如何破敌！",
+ npcGood:"痛快！火借风势，把曹军战船烧得干干净净，你真是我的知音！",
+ npcBad:"再瞧瞧长江上的风向！北方士兵不习惯坐船，又刮起了东南风……",
+ placeA:"赤壁",placeM:"湖北赤壁",pinXY:[295,198],
+ story:"统一北方后，曹操带大军南下。孙权和刘备决定联手，在长江边的赤壁迎战。吴国大都督周瑜发现曹军北方人不习惯坐船，还用铁索把战船连在一起。于是联军用计假装投降，趁着夜里刮起东南风，放火船冲进曹军船队，大火借风势烧退了曹操！",
+ fact:"大家常说诸葛亮“借东风”，其实是因为他精通天文气象，算准了冬天长江边偶尔会刮东南风。",
+ mapQ:"赤壁之战发生在长江南岸，请点出今天【湖北赤壁】（紧贴长江边）：",
+ mapOpts:["湖北赤壁","河南许昌","四川成都","河北涿州"],mapAns:0,
+ quiz:[
+  {q:"赤壁之战里，哪两家联手抵抗曹操？",opts:["孙权和刘备","袁绍和董卓","曹操和吕布"],ans:0,why:"弱小的两家团结起来，才能打赢强大的对手。"},
+  {q:"周瑜和诸葛亮打赢曹操用的主要战术是什么？",opts:["火攻","挖地道","断水源"],ans:0,why:"战船连在一起逃不掉，加上东南风，火攻威力最大。"},
+  {q:"赤壁之战后，天下的局势变成了什么样？",opts:["慢慢分成魏、蜀、吴三份","马上完全统一","曹操当了皇帝"],ans:0,why:"这一仗奠定了后来“三国鼎立”的基础。"}
+ ]},
+{id:7,book:"第7册",title:"刘备入蜀",hero:"赵云",heroTitle:"一身是胆常胜将军",
+ power:5,intel:4,lead:4,quote:"“吾乃常山赵子龙！保护小主人突围！”",
+ npcSay:"枪出如龙！我是赵云赵子龙，跟着主公刘备来到富饶的四川，准备好了吗？",
+ npcGood:"好身手！文武双全，不愧是能跟着主公闯天下的小英雄！",
+ npcBad:"稳住阵脚！想想成都平原为什么被称为“天府之国”？",
+ placeA:"成都",placeM:"四川成都",pinXY:[196,204],
+ story:"赤壁之战后，刘备按诸葛亮的规划向西发展，来到了土地肥沃、物产丰富的益州（今天的四川）。勇猛又细心的赵云多次保护大家化险为夷，还曾在乱军中单枪匹马救出小主人刘禅。最终刘备在成都站稳脚跟，建立了蜀汉，实现了桃园梦想的第一步！",
+ fact:"四川成都平原自古水旱从人、粮食充足，被人们赞美为“天府之国”。",
+ mapQ:"刘备建立蜀汉的都城成都，请点出西南方的【四川成都】：",
+ mapOpts:["四川成都","江苏南京","河南洛阳","湖北赤壁"],mapAns:0,
+ quiz:[
+  {q:"刘备建立蜀汉后的都城在哪里？",opts:["成都","洛阳","建业"],ans:0,why:"成都就是今天四川省的省会，历史非常悠久。"},
+  {q:"在乱军中勇敢救出小主人刘禅的将军是谁？",opts:["赵云","吕布","袁绍"],ans:0,why:"赵云有勇有谋，一辈子几乎没打过败仗，人称“常胜将军”。"},
+  {q:"四川为什么被称为“天府之国”？",opts:["土地肥沃、粮食多、生活富足","天上会掉馅饼","山特别高"],ans:0,why:"成都平原土壤肥沃、灌溉方便，是非常富饶的地方。"}
+ ]},
+{id:8,book:"第8册",title:"三分天下",hero:"司马懿",heroTitle:"沉着冷静的大谋略家",
+ power:3,intel:5,lead:5,quote:"“沉住气，比耐心，笑到最后才是真本事！”",
+ npcSay:"我是魏国统帅司马懿，也是诸葛亮最敬重的对手。最后一关，敢来终极对决吗？",
+ npcGood:"佩服！你已经通晓了整个三国的大局，小主公请受我一拜！",
+ npcBad:"沉住气再想想！三国鼎立的三个国家都定都在哪里呢？",
+ placeA:"建业与汉中",placeM:"江苏南京（吴国都城）",pinXY:[356,184],
+ story:"公元220年以后，天下正式分成三个国家：北方的魏、西南的蜀汉、东南的吴，这就叫“三国鼎立”。蜀汉丞相诸葛亮为了完成刘备的愿望，写下《出师表》多次北伐，与魏国的司马懿斗智斗勇，直到累倒在军营里。三国的故事虽然落幕，但英雄们的智慧与精神一直流传到今天！",
+ fact:"从桃园结义到三国鼎立，大约经过了40年——比爸爸妈妈的年龄还要长一点呢！",
+ mapQ:"最后一题！吴国的都城“建业”，请点出长江下游的【江苏南京】：",
+ mapOpts:["江苏南京","四川成都","河南洛阳","河北涿州"],mapAns:0,
+ quiz:[
+  {q:"“三国鼎立”指的是哪三个国家？",opts:["魏、蜀汉、吴","秦、汉、唐","宋、元、明"],ans:0,why:"魏在北，蜀汉在西南，吴在东南，像大鼎的三条腿一样稳。"},
+  {q:"形容诸葛亮尽心尽力操劳一辈子的成语是什么？",opts:["鞠躬尽瘁","三顾茅庐","火烧赤壁"],ans:0,why:"“鞠躬尽瘁，死而后已”现在用来夸奖特别尽职尽责的人。"},
+  {q:"吴国的都城建业，就是今天的哪个城市？",opts:["南京","杭州","苏州"],ans:0,why:"南京被称为“六朝古都”，三国时吴国就定都这里。"}
+ ]}
+];
+
+/* Distinct cities on the SVG map */
+var MAP_CITIES=[
+  {name:"河北涿州",label:"涿州",x:322,y:92},
+  {name:"河南洛阳",label:"洛阳",x:282,y:135},
+  {name:"河南中牟",label:"官渡/中牟",x:304,y:136},
+  {name:"河南许昌",label:"许昌",x:296,y:148},
+  {name:"湖北襄阳",label:"襄阳/隆中",x:272,y:174},
+  {name:"湖北赤壁",label:"赤壁",x:295,y:198},
+  {name:"四川成都",label:"成都",x:196,y:204},
+  {name:"江苏南京",label:"南京/建业",x:356,y:184}
+];
+
+var KEY="sanguo_adventure_v2";
+var progress={done:{}};
+try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress={done:{}};}}catch(e){progress={done:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
+
+/* Web Audio Sound Effects (Zero external files needed) */
+var audioCtx=null;
+function playTone(type){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    var now=audioCtx.currentTime;
+    var osc=audioCtx.createOscillator();
+    var gain=audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if(type==='click'){
+      osc.type='sine'; osc.frequency.setValueAtTime(520,now);
+      gain.gain.setValueAtTime(0.08,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.08);
+      osc.start(now); osc.stop(now+0.08);
+    }else if(type==='good'){
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(523.25,now);
+      osc.frequency.setValueAtTime(659.25,now+0.09);
+      osc.frequency.setValueAtTime(783.99,now+0.18);
+      gain.gain.setValueAtTime(0.14,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.36);
+      osc.start(now); osc.stop(now+0.36);
+      if(navigator.vibrate)navigator.vibrate([40,30,40]);
+    }else if(type==='bad'){
+      osc.type='sawtooth';
+      osc.frequency.setValueAtTime(220,now);
+      osc.frequency.linearRampToValueAtTime(165,now+0.22);
+      gain.gain.setValueAtTime(0.08,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.24);
+      osc.start(now); osc.stop(now+0.24);
+      if(navigator.vibrate)navigator.vibrate(110);
+    }else if(type==='win'){
+      var notes=[523.25,659.25,783.99,1046.5];
+      notes.forEach(function(freq,idx){
+        var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.type='triangle'; o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq,now+idx*0.1);
+        g.gain.setValueAtTime(0.15,now+idx*0.1);
+        g.gain.exponentialRampToValueAtTime(0.001,now+idx*0.1+0.35);
+        o.start(now+idx*0.1); o.stop(now+idx*0.1+0.35);
+      });
+      if(navigator.vibrate)navigator.vibrate([60,40,80,40,120]);
+    }
+  }catch(e){}
+}
+
+/* Confetti Celebration */
+function fireConfetti(){
+  var canvas=document.getElementById('confettiCanvas');
+  var ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  var pieces=[];
+  var cols=['#C83A2B','#C4821A','#197362','#2B5B84','#F2C94C'];
+  for(var i=0;i<55;i++){
+    pieces.push({
+      x:canvas.width/2+(Math.random()-0.5)*160,
+      y:canvas.height*0.45,
+      vx:(Math.random()-0.5)*12,
+      vy:-Math.random()*11-4,
+      size:Math.random()*7+5,
+      color:cols[i%cols.length],
+      rot:Math.random()*360
+    });
+  }
+  var frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.38; p.rot+=6;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      ctx.restore();
+    });
+    frame++;
+    if(frame<65)requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+/* TTS Voice Reader */
+var readerAudio=document.getElementById('readerAudio');
+var readToken=0, activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:0,playing:false};
+function setReadBtn(btn,playing){if(!btn)return;btn.classList.toggle('playing',playing);btn.setAttribute('aria-pressed',playing?'true':'false');var s=btn.querySelector('.read-label');if(s)s.textContent=playing?'停止':'读给我听';}
+function clearReadUI(){if(activeRead.el)activeRead.el.classList.remove('is-reading');if(activeRead.btn)setReadBtn(activeRead.btn,false);activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:readToken,playing:false};}
+function showReadToast(msg){var t=document.getElementById('readToast');if(!t)return;t.textContent=msg;t.className='show';clearTimeout(showReadToast._t);showReadToast._t=setTimeout(function(){t.className='';},3200);}
+function stopReading(){readToken++;try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}clearReadUI();}
+function cleanReadText(el){if(!el)return '';var t=el.textContent||'';return t.replace(/读给我听|读故事给我听|读冷知识|读题目|读点评|读喜报|停止/g,'').replace(/[★☆🚩🔊💡]/g,'').replace(/\s+/g,' ').trim();}
+function splitReadChunks(text){var chunks=[];if(!text)return chunks;var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];var buf='';for(var i=0;i<parts.length;i++){var s=parts[i];if(buf&&buf.length+s.length>160){chunks.push(buf);buf=s;}else{buf+=s;}}if(buf)chunks.push(buf);return chunks;}
+function speakReadChunk(chunk,token){try{if(!('speechSynthesis' in window)){stopReading();showReadToast('当前浏览器暂不支持语音朗读哦');return;}var u=new SpeechSynthesisUtterance(chunk);u.lang='zh-CN';u.rate=0.90;u.onend=function(){if(activeRead.token!==token||!activeRead.playing)return;activeRead.idx++;playReadNext();};u.onerror=function(){if(activeRead.token===token)stopReading();};speechSynthesis.speak(u);}catch(e){stopReading();}}
+function fallbackToSynth(token){if(activeRead.token!==token||!activeRead.playing||activeRead.mode!=='online')return;activeRead.mode='synth';playReadNext();}
+function playReadNext(){if(!activeRead.playing)return;if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}var token=activeRead.token,chunk=activeRead.chunks[activeRead.idx];if(activeRead.mode==='synth'){speakReadChunk(chunk,token);return;}try{readerAudio.src='https://fanyi.baidu.com/gettts?lan=zh&spd=4&source=web&text='+encodeURIComponent(chunk);var pr=readerAudio.play();if(pr&&pr.catch)pr.catch(function(){fallbackToSynth(token);});}catch(e){fallbackToSynth(token);}}
+function startReading(btn,el,rawText){var wasActive=(activeRead.btn===btn&&activeRead.playing);stopReading();if(wasActive)return;var text=rawText||cleanReadText(el);if(!text)return;activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,mode:'online',token:readToken,playing:true};if(el)el.classList.add('is-reading');if(btn)setReadBtn(btn,true);playReadNext();}
+function toggleRead(btn,id){startReading(btn,document.getElementById(id));}
+function toggleReadSibling(btn){var row=btn.parentElement;var el=row?row.querySelector('.opt'):null;startReading(btn,el);}
+function readCurrent(btn,id){if(!cur)return;startReading(btn,document.getElementById(id));}
+function readMapFeedback(btn){startReading(btn,document.getElementById('mapFeedback'));}
+function readQuizFeedback(btn,qi){startReading(btn,document.getElementById('qfb'+qi));}
+function readReward(btn){startReading(btn,document.getElementById('rewardTextWrap'));}
+readerAudio.addEventListener('ended',function(){if(activeRead.playing&&activeRead.mode==='online'){activeRead.idx++;playReadNext();}});
+readerAudio.addEventListener('error',function(){if(activeRead.playing&&activeRead.mode==='online')fallbackToSynth(activeRead.token);});
+
+/* Rank System */
+function getRankInfo(stars){
+  if(stars>=19)return {title:"一统三国·小主公",desc:"集齐19颗以上星星！你已经是名副其实的三国小主公啦！"};
+  if(stars>=11)return {title:"名震天下·大都督",desc:"星星突破11颗！智勇双全，晋升为东吴周瑜同款【大都督】！"};
+  if(stars>=5)return {title:"智勇双全·大将军",desc:"星星突破5颗！表现神勇，晋升为五虎上将同款【大将军】！"};
+  return {title:"初出茅庐·小校尉",desc:"继续闯关攒星星，就能晋升大将军和小主公哦！"};
+}
+function totalStars(){var s=0;for(var k in progress.done)s+=progress.done[k];return s;}
+function doneCount(){return Object.keys(progress.done).length;}
+
+/* Render Adventure Map & Album */
+function renderAll(){
+  var dc=doneCount(), stars=totalStars();
+  var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0];
+  document.getElementById("statDone").textContent=dc+" / 8";
+  document.getElementById("statStars").textContent=stars+" ★";
+  document.getElementById("statCards").textContent=dc+" / 8";
+  document.getElementById("rankBadge").textContent="🎖️ "+getRankInfo(stars).title;
+  document.getElementById("continueBtn").textContent=dc===8?"重新回味第1关 ▶":("继续闯第"+nextCh.id+"关 ▶");
+  document.getElementById("finishBanner").className=dc===8?"show":"";
+
+  document.getElementById("chapterList").innerHTML=CHAPTERS.map(function(ch,i){
+    var st=progress.done[ch.id];
+    var isCurrent=(!st && ch.id===nextCh.id);
+    var side=(i%2===0)?"left":"right";
+    return '<div class="node-row '+side+'">'+
+      '<div class="node-card '+(st?'done':'')+(isCurrent?' current':'')+'" onclick="startChapter('+ch.id+')">'+
+        (isCurrent?'<span class="carriage-tag">🐎 小马车在此</span>':'')+
+        '<div class="node-badge" style="background:'+COLORS[i]+'">'+
+          (st?'<span class="flag-pin">🚩</span>':'')+
+          '<span>'+ch.id+'</span><small>'+ch.book+'</small>'+
+        '</div>'+
+        '<div class="node-info">'+
+          '<h3>'+ch.title+' <span style="font-size:12px;color:var(--muted);font-weight:700">· '+ch.placeA+'</span></h3>'+
+          '<div class="sub">'+(st?'已获得【'+ch.hero+'】卡 · 点此再玩一次':'守护英雄：'+ch.hero+'（点击开始探险）')+'</div>'+
+          (st?'<div class="node-stars">'+"★★★".slice(0,st)+"☆☆☆".slice(0,3-st)+'</div>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+
+  document.getElementById("album").innerHTML=CHAPTERS.map(function(ch,i){
+    var got=!!progress.done[ch.id];
+    var pStars="★".repeat(ch.power)+"☆".repeat(5-ch.power);
+    var iStars="★".repeat(ch.intel)+"☆".repeat(5-ch.intel);
+    var lStars="★".repeat(ch.lead)+"☆".repeat(5-ch.lead);
+    return '<div class="flip-card" onclick="flipHeroCard(this,'+ch.id+')">'+
+      '<div class="flip-inner">'+
+        '<div class="flip-front '+(got?'unlocked':'locked')+'">'+
+          '<div class="collect-face" style="background:'+COLORS[i]+'">'+(got?ch.hero.charAt(0):'?')+'</div>'+
+          '<b style="font-size:16px">'+(got?ch.hero:'第'+ch.id+'关解锁')+'</b>'+
+          '<small style="color:var(--muted);font-size:12px;margin-top:2px">'+(got?ch.heroTitle:'闯关后点亮')+'</small>'+
+          (got?'<span style="margin-top:8px;font-size:11px;color:var(--gold);font-weight:900">👆 点我翻转听台词</span>':'')+
+        '</div>'+
+        '<div class="flip-back">'+
+          '<b style="font-size:15px;color:'+COLORS[i]+'">'+ch.hero+' · 属性卡</b>'+
+          '<div class="stat-bars">'+
+            '<div><span>武力</span><span class="sc">'+pStars+'</span></div>'+
+            '<div><span>智力</span><span class="sc">'+iStars+'</span></div>'+
+            '<div><span>统帅</span><span class="sc">'+lStars+'</span></div>'+
+          '</div>'+
+          '<div class="quote-mini">'+ch.quote+'</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+
+function flipHeroCard(cardEl,id){
+  var got=!!progress.done[id];
+  if(!got){playTone('bad');showReadToast('先闯过第'+id+'关，就能解锁这张武将卡啦！');return;}
+  playTone('click');
+  cardEl.classList.toggle('flipped');
+  if(cardEl.classList.contains('flipped')){
+    var ch=CHAPTERS.filter(function(c){return c.id===id;})[0];
+    if(ch)startReading(null,null,ch.hero+"说："+ch.quote.replace(/[“”]/g,''));
+  }else{
+    stopReading();
+  }
+}
+
+/* Gameplay State */
+var cur=null, mapAnswered=false, mapCorrect=false, quizState=[], lifelineUsed=false, showKingdoms=true;
+function shuffleOpts(opts,ans){var arr=opts.map(function(t,i){return {t:t,ok:i===ans,oi:i};}); for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;} return arr;}
+
+function toggleKingdomLayer(){
+  playTone('click');
+  showKingdoms=!showKingdoms;
+  document.getElementById('kingdomOverlays').style.display=showKingdoms?'block':'none';
+}
+
+function renderMapPins(){
+  var layer=document.getElementById('mapPinsLayer');
+  /* Show target city plus 3 distractors from mapOpts so kids have 4 clear targets to tap */
+  var visibleNames=cur.mapOpts;
+  layer.innerHTML=MAP_CITIES.filter(function(c){return visibleNames.indexOf(c.name)!==-1;}).map(function(c){
+    var isTarget=(c.name===cur.placeM);
+    return '<g class="map-pin" data-city="'+c.name+'" onclick="handlePinClick(''+c.name+'')">'+
+      '<circle class="pin-pulse" cx="'+c.x+'" cy="'+c.y+'" r="8" fill="#C83A2B"/>'+
+      '<circle class="pin-dot" cx="'+c.x+'" cy="'+c.y+'" r="7" fill="#C83A2B" stroke="#fff" stroke-width="2"/>'+
+      '<rect x="'+(c.x-28)+'" y="'+(c.y+10)+'" width="56" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#D8D0C0" stroke-width="1"/>'+
+      '<text x="'+c.x+'" y="'+(c.y+21)+'" text-anchor="middle" font-size="10" font-weight="900" fill="#222">'+c.label+'</text>'+
+    '</g>';
+  }).join("");
+}
+
+function handlePinClick(cityName){
+  if(mapAnswered)return;
+  var btns=document.querySelectorAll("#mapOpts .opt");
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent===cityName){answerMap(btns[i]);break;}
+  }
+}
+
+function startChapter(id){
+  playTone('click');
+  stopReading();
+  cur=CHAPTERS.filter(function(c){return c.id===id;})[0];
+  mapAnswered=false; mapCorrect=false; lifelineUsed=false;
+  quizState=cur.quiz.map(function(){return {answered:false,correct:false};});
+
+  var area=document.getElementById("playArea"); area.className="card pad open";
+  document.getElementById("playTitle").textContent="第"+cur.id+"关 · "+cur.title;
+  document.getElementById("playSub").textContent=cur.book+" · 古地名【"+cur.placeA+"】";
+  document.getElementById("playStory").textContent=cur.story;
+  document.getElementById("playFact").innerHTML="<b>💡 历史小锦囊：</b>"+cur.fact;
+
+  var idx=CHAPTERS.indexOf(cur);
+  var av=document.getElementById("npcAvatar");
+  av.style.background=COLORS[idx]; av.textContent=cur.hero.charAt(0);
+  document.getElementById("npcName").textContent="本关向导 · "+cur.hero+"（"+cur.heroTitle+"）";
+  document.getElementById("npcIntroSpeech").textContent=cur.npcSay;
+
+  document.getElementById("mapQText").textContent=cur.mapQ;
+  document.getElementById("mapFeedback").className="feedback";
+  document.getElementById("mapFeedbackBtn").style.display="none";
+  document.getElementById("rewardBox").className="reward";
+  document.getElementById("finishBtn").disabled=true;
+  var lb=document.getElementById("lifelineBtn");
+  lb.disabled=false; lb.textContent="使用锦囊 (剩1次)";
+
+  renderMapPins();
+  var mo=shuffleOpts(cur.mapOpts,cur.mapAns);
+  document.getElementById("mapOpts").innerHTML=mo.map(function(o){
+    return '<div class="opt-row"><button class="opt" data-ok="'+(o.ok?1:0)+'" onclick="answerMap(this)">'+o.t+'</button>'+
+      '<button type="button" class="read-btn read-btn-ghost" onclick="toggleReadSibling(this)" aria-label="读选项">🔊 <span class="read-label">读给我听</span></button></div>';
+  }).join("");
+
+  renderQuiz();
+  document.getElementById("playSection").scrollIntoView({behavior:"smooth"});
+}
+
+function answerMap(btn){
+  if(mapAnswered)return;
+  mapAnswered=true;
+  mapCorrect=btn.getAttribute("data-ok")==="1";
+  playTone(mapCorrect?'good':'bad');
+  if(mapCorrect)fireConfetti();
+
+  var btns=document.querySelectorAll("#mapOpts .opt");
+  btns.forEach(function(b){
+    if(b.getAttribute("data-ok")==="1")b.classList.add("correct");
+    else if(b===btn)b.classList.add("wrong");
+    b.disabled=true;
+  });
+
+  /* Highlight target pin on SVG */
+  var pins=document.querySelectorAll("#mapPinsLayer .map-pin");
+  pins.forEach(function(p){
+    var dot=p.querySelector('.pin-dot');
+    if(p.getAttribute('data-city')===cur.placeM){dot.setAttribute('fill','#197362');dot.setAttribute('r','10');}
+    else{p.style.opacity='0.35';}
+  });
+
+  var fb=document.getElementById("mapFeedback");
+  fb.className="feedback show "+(mapCorrect?"good":"bad");
+  fb.textContent=mapCorrect?("🎯 找准啦！"+cur.placeA+"就是今天的"+cur.placeM+"！"):("📍 差一点点！正确位置在绿色亮起的【"+cur.placeM+"】。");
+  document.getElementById("mapFeedbackBtn").style.display="inline-flex";
+  checkFinish();
+}
+
+function renderQuiz(){
+  document.getElementById("quizBox").innerHTML=cur.quiz.map(function(q,qi){
+    var shuffled=shuffleOpts(q.opts,q.ans);
+    return '<div class="q" id="qBlock'+qi+'">'+
+      '<div class="read-row" style="margin-top:0;justify-content:space-between">'+
+        '<p class="qtext" id="qtext'+qi+'">第'+(qi+1)+'题：'+q.q+'</p>'+
+        '<button type="button" class="read-btn" onclick="readCurrent(this,'qtext'+qi+'')">🔊 <span class="read-label">读给我听</span></button>'+
+      '</div>'+
+      '<div class="opts">'+shuffled.map(function(o){
+        return '<div class="opt-row"><button class="opt" data-qi="'+qi+'" data-ok="'+(o.ok?1:0)+'" onclick="answerQuiz(this)">'+o.t+'</button>'+
+          '<button type="button" class="read-btn read-btn-ghost" onclick="toggleReadSibling(this)">🔊 <span class="read-label">读给我听</span></button></div>';
+      }).join("")+'</div>'+
+      '<div class="feedback" id="qfb'+qi+'"></div>'+
+      '<button type="button" class="read-btn read-btn-ghost" id="qfbBtn'+qi+'" style="display:none;margin-top:6px" onclick="readQuizFeedback(this,'+qi+')">🔊 <span class="read-label">读点评</span></button>'+
+    '</div>';
+  }).join("");
+}
+
+function useLifeline(){
+  if(lifelineUsed||!cur)return;
+  /* Find first unanswered question */
+  var targetQi=-1;
+  for(var i=0;i<quizState.length;i++){if(!quizState[i].answered){targetQi=i;break;}}
+  if(targetQi===-1){showReadToast('3道题都答完啦，锦囊留到下一关用吧！');return;}
+
+  var qBlock=document.getElementById('qBlock'+targetQi);
+  var wrongOpts=Array.prototype.slice.call(qBlock.querySelectorAll('.opt[data-ok="0"]:not(.eliminated)'));
+  if(wrongOpts.length>0){
+    lifelineUsed=true;
+    playTone('good');
+    var pick=wrongOpts[Math.floor(Math.random()*wrongOpts.length)];
+    pick.classList.add('eliminated');
+    var lb=document.getElementById('lifelineBtn');
+    lb.disabled=true; lb.textContent='锦囊已使用 ✓';
+    showReadToast('🪶 诸葛亮摇扇一笑：第'+(targetQi+1)+'题的“'+pick.textContent+'”肯定不对！');
+  }
+}
+
+function answerQuiz(btn){
+  var qi=parseInt(btn.getAttribute("data-qi"),10);
+  if(quizState[qi].answered)return;
+  quizState[qi].answered=true;
+  var ok=btn.getAttribute("data-ok")==="1";
+  quizState[qi].correct=ok;
+  playTone(ok?'good':'bad');
+
+  var qbox=btn.closest(".q");
+  qbox.querySelectorAll(".opt").forEach(function(b){
+    if(b.getAttribute("data-ok")==="1")b.classList.add("correct");
+    else if(b===btn)b.classList.add("wrong");
+    b.disabled=true;
+  });
+
+  var fb=document.getElementById("qfb"+qi);
+  fb.className="feedback show "+(ok?"good":"bad");
+  var npcReaction=ok?cur.npcGood:cur.npcBad;
+  fb.innerHTML=(ok?"🎉 <b>答对啦！</b>":"💪 <b>差一点！</b>")+cur.quiz[qi].why+"<br><span style='color:var(--teal);font-size:13px'>💬 "+cur.hero+"："+npcReaction+"</span>";
+  document.getElementById("qfbBtn"+qi).style.display="inline-flex";
+  checkFinish();
+}
+
+function checkFinish(){
+  var allQ=quizState.every(function(q){return q.answered;});
+  if(mapAnswered&&allQ){
+    var sc=(mapCorrect?1:0)+quizState.filter(function(q){return q.correct;}).length;
+    var stars=sc===4?3:(sc===3?2:1);
+    playTone('win');
+    fireConfetti();
+    var rb=document.getElementById("rewardBox"); rb.className="reward show";
+    document.getElementById("rewardTitle").textContent="🎊 解锁英雄卡：【"+cur.hero+"】";
+    document.getElementById("rewardText").textContent="本关答对 "+sc+" / 4 题！"+cur.hero+"已加入你的武将图鉴！";
+    document.getElementById("rewardStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+    var fb=document.getElementById("finishBtn");
+    fb.disabled=false; fb.setAttribute("data-stars",stars);
+  }
+}
+
+document.getElementById("finishBtn").addEventListener("click",function(){
+  stopReading(); if(!cur)return;
+  var oldStars=totalStars();
+  var oldRank=getRankInfo(oldStars).title;
+  var stars=parseInt(this.getAttribute("data-stars")||"1",10);
+  var prev=progress.done[cur.id]||0;
+  if(stars>prev)progress.done[cur.id]=stars;
+  save(); renderAll();
+
+  var newStars=totalStars();
+  var newRank=getRankInfo(newStars);
+  document.getElementById("playArea").className="card pad";
+  if(newRank.title!==oldRank){
+    playTone('win'); fireConfetti();
+    document.getElementById("rankModalTitle").textContent="晋升为【"+newRank.title+"】！";
+    document.getElementById("rankModalDesc").textContent=newRank.desc;
+    document.getElementById("rankModal").classList.add("open");
+  }else{
+    document.getElementById("album").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+document.getElementById("closePlayBtn").addEventListener("click",function(){
+  playTone('click'); stopReading();
+  document.getElementById("playArea").className="card pad";
+});
+document.getElementById("continueBtn").addEventListener("click",function(){
+  var next=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0];
+  startChapter(next.id);
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+  playTone('bad'); stopReading();
+  progress={done:{}}; save(); renderAll();
+  document.getElementById("playArea").className="card pad";
+  closeParentModal();
+  showReadToast("进度已清空，重新开始探险吧！");
+});
+function openParentModal(){playTone('click');document.getElementById("parentModal").classList.add("open");}
+function closeParentModal(){document.getElementById("parentModal").classList.remove("open");}
+function closeRankModal(){document.getElementById("rankModal").classList.remove("open");document.getElementById("album").scrollIntoView({behavior:"smooth"});}
+
+renderAll();
+</script>
+</body>
+</html>
