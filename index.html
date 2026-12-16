@@ -140,7 +140,11 @@ section{margin-top:20px}
 /* 3D Flip Hero Album */
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:600px){.album{grid-template-columns:repeat(2,1fr)}}
-.flip-card{perspective:900px;height:230px;cursor:pointer}
+.flip-card{perspective:900px;height:268px;cursor:pointer}
+.gear-tags{width:100%;display:flex;flex-direction:column;gap:4px;margin:4px 0}
+.gear-pill{font-size:11px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:3px 6px;display:flex;justify-content:space-between;align-items:center}
+.gear-pill b{color:var(--muted);font-weight:700}
+.gear-pill span{color:var(--ink);font-weight:900}
 .flip-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
 .flip-card.flipped .flip-inner{transform:rotateY(180deg)}
 .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:12px 10px;border:2px solid var(--line);background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -373,7 +377,7 @@ section{margin-top:20px}
 var COLORS=["#C83A2B","#2B5B84","#197362","#C4821A","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
 var CHAPTERS=[
 {id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
- power:3,intel:4,lead:5,quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
+ power:3,intel:4,lead:5,weapon:"双股剑",mount:"的卢马",quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
  npcSay:"我是刘备！当年我和关羽、张飞在桃园结拜，快看看你还记不记得我们的故事？",
  npcGood:"哈哈！张飞大嗓门夸你真机灵，关羽也捋着胡子点头呢！",
  npcBad:"别着急，再听我讲一遍桃园的故事，咱们兄弟一起闯过去！",
@@ -388,7 +392,7 @@ var CHAPTERS=[
   {q:"三兄弟结拜时最重要的约定是什么？",opts:["互相帮助、共同努力","谁跑得快谁当大哥","每天一起吃桃子"],ans:0,why:"他们最看重“义气”：有难同当，有福同享。"}
  ]},
 {id:2,book:"第2册",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",
- power:5,intel:2,lead:3,quote:"“人中吕布，马中赤兔，方天画戟在此！”",
+ power:5,intel:2,lead:3,weapon:"方天画戟",mount:"赤兔马",quote:"“人中吕布，马中赤兔，方天画戟在此！”",
  npcSay:"哼！我乃吕布！除了我的赤兔马，还没人能追上我，敢来接我的招吗？",
  npcGood:"厉害！连王允的连环计都被你看穿了，有两下子！",
  npcBad:"哈哈，中计了吧！记住，对付强大的对手，智慧比力气更管用！",
@@ -403,7 +407,7 @@ var CHAPTERS=[
   {q:"王允对付董卓和吕布，靠的是什么？",opts:["巧妙的计策","比武大会","赛跑比赛"],ans:0,why:"王允用智慧化解了危机，智慧就是超能力！"}
  ]},
 {id:3,book:"第3册",title:"曹操当家",hero:"曹操",heroTitle:"能文能武的枭雄",
- power:4,intel:5,lead:5,quote:"“老骥伏枥，志在千里！”",
+ power:4,intel:5,lead:5,weapon:"倚天剑 · 青釭剑",mount:"绝影 · 爪黄飞电",quote:"“老骥伏枥，志在千里！”",
  npcSay:"我是曹操！我最喜欢有真本事的小朋友，来看看你懂不懂我的用人之道！",
  npcGood:"妙极！你果然懂我“唯才是举”的心思！",
  npcBad:"再想想！我把小皇帝接到许昌，可不只是为了好玩哦。",
@@ -418,7 +422,7 @@ var CHAPTERS=[
   {q:"曹操的队伍为什么能越来越强大？",opts:["爱惜人才，有本事就用","运气一直特别好","别人都主动认输"],ans:0,why:"不看出身、只看本事，让很多高手都来投奔曹操。"}
  ]},
 {id:4,book:"第4册",title:"官渡大决战",hero:"郭嘉",heroTitle:"神机妙算鬼才军师",
- power:2,intel:5,lead:4,quote:"“兵贵神速，奇袭乌巢，以少胜多！”",
+ power:2,intel:5,lead:4,weapon:"十胜十败兵书",mount:"行军快马",quote:"“兵贵神速，奇袭乌巢，以少胜多！”",
  npcSay:"我是曹操的军师郭嘉！袁绍兵多粮多，我们人少粮少，你猜怎么反败为胜？",
  npcGood:"一点就通！打蛇打七寸，打仗先烧粮仓，你也是小军师！",
  npcBad:"提示你一下：大军每天都要吃饭，没有粮食可怎么打仗呢？",
@@ -433,7 +437,7 @@ var CHAPTERS=[
   {q:"官渡之战是中国历史上著名的什么战役？",opts:["以少胜多","双方没打就回家","打了一百年"],ans:0,why:"兵力少的一方靠精准情报和果断行动赢了兵多的一方。"}
  ]},
 {id:5,book:"第5册",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"卧龙先生·智慧军师",
- power:2,intel:5,lead:5,quote:"“天下大势，我坐在草庐里就已经看清楚啦！”",
+ power:2,intel:5,lead:5,weapon:"白羽扇",mount:"四轮木牛车",quote:"“功盖三分国，名成八阵图。”",
  npcSay:"摇起鹅毛扇~我是诸葛亮。刘备皇叔来了三次才见到我，考考你其中的门道！",
  npcGood:"哈哈，聪慧过人！刘备的诚心和耐心，才是最打动我的地方。",
  npcBad:"别慌，摇一摇鹅毛扇再想想——刘备前两次来可都扑空了哦。",
@@ -448,7 +452,7 @@ var CHAPTERS=[
   {q:"刘备最终请动诸葛亮，靠的是什么？",opts:["诚心和耐心","送了很多金子","比武赢了他"],ans:0,why:"第三次大雪天还耐心等他睡醒，特别有诚意。"}
  ]},
 {id:6,book:"第6册",title:"赤壁之战",hero:"周瑜",heroTitle:"风度翩翩大都督",
- power:4,intel:5,lead:5,quote:"“万事俱备，只欠东风，看我火烧赤壁！”",
+ power:4,intel:5,lead:5,weapon:"古锭刀 · 帅印",mount:"东吴大楼船",quote:"“谈笑间，樯橹灰飞烟灭！”",
  npcSay:"我是东吴大都督周瑜！曹操号称八十万大军压境，看我们孙刘联军如何破敌！",
  npcGood:"痛快！火借风势，把曹军战船烧得干干净净，你真是我的知音！",
  npcBad:"再瞧瞧长江上的风向！北方士兵不习惯坐船，又刮起了东南风……",
@@ -463,7 +467,7 @@ var CHAPTERS=[
   {q:"赤壁之战后，天下的局势变成了什么样？",opts:["慢慢分成魏、蜀、吴三份","马上完全统一","曹操当了皇帝"],ans:0,why:"这一仗奠定了后来“三国鼎立”的基础。"}
  ]},
 {id:7,book:"第7册",title:"刘备入蜀",hero:"赵云",heroTitle:"一身是胆常胜将军",
- power:5,intel:4,lead:4,quote:"“吾乃常山赵子龙！保护小主人突围！”",
+ power:5,intel:4,lead:4,weapon:"龙胆亮银枪",mount:"照夜玉狮子",quote:"“吾乃常山赵子龙！一身是胆！”",
  npcSay:"枪出如龙！我是赵云赵子龙，跟着主公刘备来到富饶的四川，准备好了吗？",
  npcGood:"好身手！文武双全，不愧是能跟着主公闯天下的小英雄！",
  npcBad:"稳住阵脚！想想成都平原为什么被称为“天府之国”？",
@@ -478,7 +482,7 @@ var CHAPTERS=[
   {q:"四川为什么被称为“天府之国”？",opts:["土地肥沃、粮食多、生活富足","天上会掉馅饼","山特别高"],ans:0,why:"成都平原土壤肥沃、灌溉方便，是非常富饶的地方。"}
  ]},
 {id:8,book:"第8册",title:"三分天下",hero:"司马懿",heroTitle:"沉着冷静的大谋略家",
- power:3,intel:5,lead:5,quote:"“沉住气，比耐心，笑到最后才是真本事！”",
+ power:3,intel:5,lead:5,weapon:"狼顾兵法卷",mount:"乌骓战马",quote:"“沉住气，比耐心，笑到最后才是真本事！”",
  npcSay:"我是魏国统帅司马懿，也是诸葛亮最敬重的对手。最后一关，敢来终极对决吗？",
  npcGood:"佩服！你已经通晓了整个三国的大局，小主公请受我一拜！",
  npcBad:"沉住气再想想！三国鼎立的三个国家都定都在哪里呢？",
@@ -847,11 +851,15 @@ function renderAll(){
           (got?'<span style="margin-top:8px;font-size:11px;color:var(--gold);font-weight:900">👆 点我翻转听台词</span>':'')+
         '</div>'+
         '<div class="flip-back">'+
-          '<b style="font-size:15px;color:'+COLORS[i]+'">'+ch.hero+' · 属性卡</b>'+
+          '<b style="font-size:15px;color:'+COLORS[i]+'">'+ch.hero+' · 武将档案</b>'+
           '<div class="stat-bars">'+
             '<div><span>武力</span><span class="sc">'+pStars+'</span></div>'+
             '<div><span>智力</span><span class="sc">'+iStars+'</span></div>'+
             '<div><span>统帅</span><span class="sc">'+lStars+'</span></div>'+
+          '</div>'+
+          '<div class="gear-tags">'+
+            '<div class="gear-pill"><b>⚔️ 武器</b><span>'+ch.weapon+'</span></div>'+
+            '<div class="gear-pill"><b>🐎 坐骑</b><span>'+ch.mount+'</span></div>'+
           '</div>'+
           '<div class="quote-mini">'+ch.quote+'</div>'+
         '</div>'+
@@ -867,7 +875,7 @@ function flipHeroCard(cardEl,id){
   cardEl.classList.toggle('flipped');
   if(cardEl.classList.contains('flipped')){
     var ch=CHAPTERS.filter(function(c){return c.id===id;})[0];
-    if(ch)startReading(null,null,ch.hero+"说："+ch.quote.replace(/[“”]/g,''));
+    if(ch)startReading(null,null,ch.hero+"，武器是"+ch.weapon+"，坐骑是"+ch.mount+"。"+ch.quote.replace(/[“”]/g,''));
   }else{
     stopReading();
   }
