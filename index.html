@@ -463,7 +463,7 @@ var CHAPTERS=[
  npcSay:"我是魏国统帅司马懿，也是诸葛亮最敬重的对手。最后一关，敢来终极对决吗？",
  npcGood:"佩服！你已经通晓了整个三国的大局，小主公请受我一拜！",
  npcBad:"沉住气再想想！三国鼎立的三个国家都定都在哪里呢？",
- placeA:"建业与汉中",placeM:"江苏南京（吴国都城）",pinXY:[356,184],
+ placeA:"建业与汉中",placeM:"江苏南京",pinXY:[356,184],
  story:"公元220年以后，天下正式分成三个国家：北方的魏、西南的蜀汉、东南的吴，这就叫“三国鼎立”。蜀汉丞相诸葛亮为了完成刘备的愿望，写下《出师表》多次北伐，与魏国的司马懿斗智斗勇，直到累倒在军营里。三国的故事虽然落幕，但英雄们的智慧与精神一直流传到今天！",
  fact:"从桃园结义到三国鼎立，大约经过了40年——比爸爸妈妈的年龄还要长一点呢！",
  mapQ:"最后一题！吴国的都城“建业”，请点出长江下游的【江苏南京】：",
@@ -685,11 +685,9 @@ function toggleKingdomLayer(){
 
 function renderMapPins(){
   var layer=document.getElementById('mapPinsLayer');
-  /* Show target city plus 3 distractors from mapOpts so kids have 4 clear targets to tap */
   var visibleNames=cur.mapOpts;
   layer.innerHTML=MAP_CITIES.filter(function(c){return visibleNames.indexOf(c.name)!==-1;}).map(function(c){
-    var isTarget=(c.name===cur.placeM);
-    return '<g class="map-pin" data-city="'+c.name+'" onclick="handlePinClick(''+c.name+'')">'+
+    return '<g class="map-pin" data-city="'+c.name+'" onclick="handlePinClick(this)">'+
       '<circle class="pin-pulse" cx="'+c.x+'" cy="'+c.y+'" r="8" fill="#C83A2B"/>'+
       '<circle class="pin-dot" cx="'+c.x+'" cy="'+c.y+'" r="7" fill="#C83A2B" stroke="#fff" stroke-width="2"/>'+
       '<rect x="'+(c.x-28)+'" y="'+(c.y+10)+'" width="56" height="16" rx="8" fill="rgba(255,255,255,0.92)" stroke="#D8D0C0" stroke-width="1"/>'+
@@ -698,8 +696,9 @@ function renderMapPins(){
   }).join("");
 }
 
-function handlePinClick(cityName){
+function handlePinClick(pinEl){
   if(mapAnswered)return;
+  var cityName=pinEl.getAttribute('data-city');
   var btns=document.querySelectorAll("#mapOpts .opt");
   for(var i=0;i<btns.length;i++){
     if(btns[i].textContent===cityName){answerMap(btns[i]);break;}
@@ -758,7 +757,6 @@ function answerMap(btn){
     b.disabled=true;
   });
 
-  /* Highlight target pin on SVG */
   var pins=document.querySelectorAll("#mapPinsLayer .map-pin");
   pins.forEach(function(p){
     var dot=p.querySelector('.pin-dot');
@@ -779,7 +777,7 @@ function renderQuiz(){
     return '<div class="q" id="qBlock'+qi+'">'+
       '<div class="read-row" style="margin-top:0;justify-content:space-between">'+
         '<p class="qtext" id="qtext'+qi+'">第'+(qi+1)+'题：'+q.q+'</p>'+
-        '<button type="button" class="read-btn" onclick="readCurrent(this,'qtext'+qi+'')">🔊 <span class="read-label">读给我听</span></button>'+
+        '<button type="button" class="read-btn" data-target="qtext'+qi+'" onclick="readByTarget(this)">🔊 <span class="read-label">读给我听</span></button>'+
       '</div>'+
       '<div class="opts">'+shuffled.map(function(o){
         return '<div class="opt-row"><button class="opt" data-qi="'+qi+'" data-ok="'+(o.ok?1:0)+'" onclick="answerQuiz(this)">'+o.t+'</button>'+
@@ -791,9 +789,13 @@ function renderQuiz(){
   }).join("");
 }
 
+function readByTarget(btn){
+  var tid=btn.getAttribute("data-target");
+  if(tid)readCurrent(btn,tid);
+}
+
 function useLifeline(){
   if(lifelineUsed||!cur)return;
-  /* Find first unanswered question */
   var targetQi=-1;
   for(var i=0;i<quizState.length;i++){if(!quizState[i].answered){targetQi=i;break;}}
   if(targetQi===-1){showReadToast('3道题都答完啦，锦囊留到下一关用吧！');return;}
