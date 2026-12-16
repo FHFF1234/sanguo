@@ -103,7 +103,7 @@ section{margin-top:20px}
 
 /* NPC Dialogue Bubble */
 .npc-box{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
-.npc-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.npc-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:900;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.15);overflow:hidden}
 .npc-speech{flex:1;font-size:14px}
 .npc-speech b{display:block;font-size:13px;color:var(--teal);margin-bottom:2px}
 
@@ -140,13 +140,13 @@ section{margin-top:20px}
 /* 3D Flip Hero Album */
 .album{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:600px){.album{grid-template-columns:repeat(2,1fr)}}
-.flip-card{perspective:900px;height:215px;cursor:pointer}
+.flip-card{perspective:900px;height:230px;cursor:pointer}
 .flip-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
 .flip-card.flipped .flip-inner{transform:rotateY(180deg)}
 .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:12px 10px;border:2px solid var(--line);background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .flip-front.unlocked{background:var(--card);border-color:var(--gold);box-shadow:0 4px 14px rgba(196,130,26,.15)}
 .flip-back{transform:rotateY(180deg);background:var(--card);border-color:var(--teal);justify-content:space-between;padding:12px}
-.collect-face{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:25px;font-weight:900;color:#fff;margin-bottom:6px}
+.collect-face{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:28px;font-weight:900;color:#fff;margin-bottom:6px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .flip-front.locked{opacity:.62}
 .flip-front.locked .collect-face{background:#9DA6A2!important}
 .stat-bars{width:100%;font-size:12px;text-align:left}
@@ -505,6 +505,33 @@ var MAP_CITIES=[
   {name:"江苏南京",label:"南京/建业",x:356,y:184}
 ];
 
+
+var HERO_AVATARS = {
+  // 1. 刘备：双股剑/仁义皇叔，帝王冕冠/汉室发冠，大耳垂肩，温暖微笑
+  "刘备": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FDECE9"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#C83A2B"/><path d="M36 70 L50 84 L64 70" fill="none" stroke="#F6C84C" stroke-width="3"/><ellipse cx="26" cy="52" rx="6" ry="11" fill="#F8CFA9"/><ellipse cx="74" cy="52" rx="6" ry="11" fill="#F8CFA9"/><circle cx="50" cy="50" r="24" fill="#FAD7B8"/><path d="M26 44 C26 26, 74 26, 74 44 C70 36, 30 36, 26 44 Z" fill="#2B2623"/><rect x="33" y="20" width="34" height="12" rx="4" fill="#D99B26" stroke="#8C5808" stroke-width="1.5"/><circle cx="50" cy="26" r="3" fill="#C83A2B"/><circle cx="41" cy="48" r="3" fill="#222"/><circle cx="59" cy="48" r="3" fill="#222"/><circle cx="42" cy="47" r="1" fill="#fff"/><circle cx="60" cy="47" r="1" fill="#fff"/><circle cx="35" cy="54" r="3.5" fill="#F49B8C" opacity="0.6"/><circle cx="65" cy="54" r="3.5" fill="#F49B8C" opacity="0.6"/><path d="M44 58 Q50 64 56 58" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 2. 吕布：紫金冠 + 两根长长的雉鸡翎（标志性特征！），英气剑眉，红战袍
+  "吕布": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E8EFF7"/><path d="M36 22 Q16 6 10 22" fill="none" stroke="#C83A2B" stroke-width="3" stroke-linecap="round"/><path d="M64 22 Q84 6 90 22" fill="none" stroke="#C83A2B" stroke-width="3" stroke-linecap="round"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#2B5B84"/><path d="M32 72 L50 86 L68 72" fill="#D99B26"/><circle cx="50" cy="52" r="23" fill="#F7CFAF"/><path d="M27 45 C28 28, 72 28, 73 45 Z" fill="#222"/><polygon points="37,29 50,15 63,29" fill="#F2C94C" stroke="#B7791F" stroke-width="1.5"/><path d="M35 43 L45 46" stroke="#222" stroke-width="2.8" stroke-linecap="round"/><path d="M65 43 L55 46" stroke="#222" stroke-width="2.8" stroke-linecap="round"/><circle cx="41" cy="50" r="3" fill="#222"/><circle cx="59" cy="50" r="3" fill="#222"/><path d="M44 61 Q50 58 56 61" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 3. 曹操：魏武帝王冠/丞相高冠，八字须，霸气自信笑容
+  "曹操": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E3F2EE"/><path d="M20 88 C24 68, 76 68, 78 88 Z" fill="#1F2D3D"/><path d="M36 70 L50 85 L64 70" fill="none" stroke="#F2C94C" stroke-width="3"/><circle cx="50" cy="52" r="23" fill="#F5CBA7"/><rect x="30" y="18" width="40" height="14" rx="3" fill="#1F2D3D" stroke="#F2C94C" stroke-width="2"/><line x1="34" y1="22" x2="34" y2="32" stroke="#F2C94C" stroke-width="1.5"/><line x1="66" y1="22" x2="66" y2="32" stroke="#F2C94C" stroke-width="1.5"/><path d="M35 43 L45 45" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path d="M65 43 L55 45" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M38 58 Q45 55 50 58 Q55 55 62 58" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round"/><path d="M46 64 Q50 67 54 64" fill="none" stroke="#8C4A32" stroke-width="2" stroke-linecap="round"/></svg>',
+
+  // 4. 郭嘉：儒雅谋士纶巾，清秀俊朗，拿着小书卷/酒葫芦风格，机智眨眼笑
+  "郭嘉": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FFF3D4"/><path d="M24 88 C26 68, 74 68, 76 88 Z" fill="#C4821A"/><path d="M42 70 L50 82 L58 70" fill="#FFFDF9"/><circle cx="50" cy="52" r="23" fill="#FBE0C6"/><path d="M28 43 C28 24, 72 24, 72 43 Z" fill="#3B4D61"/><rect x="36" y="22" width="28" height="10" rx="5" fill="#526D82"/><circle cx="50" cy="27" r="3" fill="#F2C94C"/><circle cx="41" cy="49" r="3" fill="#222"/><path d="M55 49 Q59 46 63 49" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="35" cy="55" r="3.5" fill="#F49B8C" opacity="0.55"/><circle cx="65" cy="55" r="3.5" fill="#F49B8C" opacity="0.55"/><path d="M44 59 Q50 65 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 5. 诸葛亮：标志性八卦纶巾 + 白色羽毛扇（放在右下角！），儒雅微笑
+  "诸葛亮": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#EEE9FA"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#6C4AB0"/><path d="M40 70 L50 85 L60 70" fill="#fff"/><circle cx="50" cy="52" r="23" fill="#FAD7B8"/><path d="M28 42 C28 22, 72 22, 72 42 Z" fill="#2C3E50"/><rect x="34" y="18" width="32" height="13" rx="4" fill="#34495E" stroke="#F2C94C" stroke-width="1.5"/><circle cx="50" cy="24" r="3.5" fill="#F2C94C"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M45 59 Q50 64 55 59" fill="none" stroke="#8C4A32" stroke-width="2.4" stroke-linecap="round"/><path d="M62 84 C60 68, 78 62, 84 74 C88 82, 74 90, 62 84 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/><line x1="62" y1="84" x2="56" y2="94" stroke="#B7791F" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 6. 周瑜：英俊潇洒东吴大都督，银白头盔配红缨，意气风发
+  "周瑜": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#FCECE3"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#C05A1E"/><path d="M36 70 L50 84 L64 70" fill="#FDECE9"/><circle cx="50" cy="52" r="23" fill="#FAD7B8"/><path d="M27 44 C27 25, 73 25, 73 44 Z" fill="#D9E2EC" stroke="#829AB1" stroke-width="1.5"/><polygon points="46,24 50,12 54,24" fill="#C83A2B"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><circle cx="42" cy="48" r="1" fill="#fff"/><circle cx="60" cy="48" r="1" fill="#fff"/><path d="M44 59 Q50 65 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 7. 赵云：银甲白袍常胜将军，银色战盔，坚毅阳光笑容
+  "赵云": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E3F3EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><path d="M36 70 L50 84 L64 70" fill="#2E7D5B"/><circle cx="50" cy="52" r="23" fill="#F8CFA9"/><path d="M27 44 C27 24, 73 24, 73 44 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/><circle cx="50" cy="24" r="4" fill="#2E7D5B"/><path d="M36 43 L45 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M44 59 Q50 64 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
+
+  // 8. 司马懿：深沉大谋略家，紫红/深褐儒冠，白胡须，沉着微笑
+  "司马懿": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#F6E8EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#8A2F4A"/><path d="M38 70 L50 84 L62 70" fill="#F2C94C"/><circle cx="50" cy="51" r="23" fill="#F3C6A5"/><path d="M28 42 C28 24, 72 24, 72 42 Z" fill="#4A2535"/><rect x="36" y="19" width="28" height="11" rx="3" fill="#6D354D" stroke="#F2C94C" stroke-width="1.5"/><path d="M36 43 L45 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M45 63 L50 76 L55 63 Z" fill="#E2E8F0"/><path d="M44 58 Q50 61 56 58" fill="none" stroke="#8C4A32" stroke-width="2.2" stroke-linecap="round"/></svg>'
+};
+
 var KEY="sanguo_adventure_v2";
 var VOICE_KEY="sanguo_voice_mode_v3";
 var progress={done:{}};
@@ -814,7 +841,7 @@ function renderAll(){
     return '<div class="flip-card" onclick="flipHeroCard(this,'+ch.id+')">'+
       '<div class="flip-inner">'+
         '<div class="flip-front '+(got?'unlocked':'locked')+'">'+
-          '<div class="collect-face" style="background:'+COLORS[i]+'">'+(got?ch.hero.charAt(0):'?')+'</div>'+
+          '<div class="collect-face" style="background:'+COLORS[i]+'">'+(got?(HERO_AVATARS[ch.hero]||ch.hero.charAt(0)):'?')+'</div>'+
           '<b style="font-size:16px">'+(got?ch.hero:'第'+ch.id+'关解锁')+'</b>'+
           '<small style="color:var(--muted);font-size:12px;margin-top:2px">'+(got?ch.heroTitle:'闯关后点亮')+'</small>'+
           (got?'<span style="margin-top:8px;font-size:11px;color:var(--gold);font-weight:900">👆 点我翻转听台词</span>':'')+
@@ -893,7 +920,7 @@ function startChapter(id){
 
   var idx=CHAPTERS.indexOf(cur);
   var av=document.getElementById("npcAvatar");
-  av.style.background=COLORS[idx]; av.textContent=cur.hero.charAt(0);
+  av.style.background=COLORS[idx]; av.innerHTML=HERO_AVATARS[cur.hero]||cur.hero.charAt(0);
   document.getElementById("npcName").textContent="本关向导 · "+cur.hero+"（"+cur.heroTitle+"）";
   document.getElementById("npcIntroSpeech").textContent=cur.npcSay;
 
@@ -939,8 +966,13 @@ function answerMap(btn){
 
   var fb=document.getElementById("mapFeedback");
   fb.className="feedback show "+(mapCorrect?"good":"bad");
-  fb.textContent=mapCorrect?("🎯 找准啦！"+cur.placeA+"就是今天的"+cur.placeM+"！"):("📍 差一点点！正确位置在绿色亮起的【"+cur.placeM+"】。");
-  document.getElementById("mapFeedbackBtn").style.display="inline-flex";
+  var mapText=mapCorrect?("🎯 找准啦！"+cur.placeA+"就是今天的"+cur.placeM+"！"):("📍 差一点点！正确位置在绿色亮起的【"+cur.placeM+"】。");
+  fb.textContent=mapText;
+  var fbBtn=document.getElementById("mapFeedbackBtn");
+  fbBtn.style.display="inline-flex";
+  if(mapCorrect){
+    setTimeout(function(){startReading(fbBtn,fb,mapText.replace(/[🎯📍]/g,''));},380);
+  }
   checkFinish();
 }
 
@@ -1003,9 +1035,13 @@ function answerQuiz(btn){
 
   var fb=document.getElementById("qfb"+qi);
   fb.className="feedback show "+(ok?"good":"bad");
-  var npcReaction=ok?cur.npcGood:cur.npcBad;
-  fb.innerHTML=(ok?"🎉 <b>答对啦！</b>":"💪 <b>差一点！</b>")+cur.quiz[qi].why+"<br><span style='color:var(--teal);font-size:13px'>💬 "+cur.hero+"："+npcReaction+"</span>";
-  document.getElementById("qfbBtn"+qi).style.display="inline-flex";
+  fb.innerHTML=(ok?"🎉 <b>答对啦！</b>":"💪 <b>差一点！</b>")+cur.quiz[qi].why;
+  var qfbBtn=document.getElementById("qfbBtn"+qi);
+  qfbBtn.style.display="inline-flex";
+  if(ok){
+    var speakText="答对啦！"+cur.quiz[qi].why;
+    setTimeout(function(){startReading(qfbBtn,fb,speakText);},380);
+  }
   checkFinish();
 }
 
