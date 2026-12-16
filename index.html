@@ -28,9 +28,10 @@ button{min-height:44px;font-family:inherit;cursor:pointer}
 h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.3;margin:0}
 
 /* Top Bar & Hero */
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
-.rank-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#B7791F,#D99B26);color:#fff;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:900;box-shadow:0 3px 10px rgba(183,121,31,.28)}
-.parent-btn{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap}
+.rank-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#B7791F,#D99B26);color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:900;box-shadow:0 3px 10px rgba(183,121,31,.28)}
+.top-actions{display:flex;gap:6px;align-items:center}
+.parent-btn{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;min-height:36px}
 
 .hero{background:linear-gradient(135deg,#183E34,#1D7868 58%,#2C5982);color:#fff;border-radius:24px;padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .hero:after{content:"三国";position:absolute;right:-6px;top:-18px;font-family:"Noto Serif SC",serif;font-size:115px;font-weight:900;opacity:.09;line-height:1;pointer-events:none}
@@ -161,6 +162,12 @@ section{margin-top:20px}
 .read-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .is-reading{outline:3px solid var(--gold)!important;outline-offset:2px}
 
+/* Voice Picker List */
+.voice-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin:10px 0}
+.voice-item{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card2);text-align:left;font-size:14px;font-weight:700;color:var(--ink)}
+.voice-item.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal)}
+.voice-tag{font-size:11px;background:var(--gold);color:#fff;padding:2px 7px;border-radius:999px;margin-left:6px}
+
 /* Modal & Toast & Confetti */
 .modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;align-items:center;justify-content:center;padding:16px}
 .modal-mask.open{display:flex}
@@ -178,11 +185,14 @@ section{margin-top:20px}
 
   <div class="topbar">
     <div class="rank-badge" id="rankBadge">🎖️ 军功：小校尉</div>
-    <button type="button" class="parent-btn" onclick="openParentModal()">📖 家长指南</button>
+    <div class="top-actions">
+      <button type="button" class="parent-btn" onclick="openVoiceModal()">🎙️ 选声音</button>
+      <button type="button" class="parent-btn" onclick="openParentModal()">📖 家长指南</button>
+    </div>
   </div>
 
   <div class="hero">
-    <span class="kicker">三年级三国探险地图 · 语音伴读版</span>
+    <span class="kicker">三年级三国探险地图 · 真人感伴读版</span>
     <h1>三国游历大闯关</h1>
     <p id="heroIntro">小探险家你好！从桃园出发，沿着《纵横三国卷》8册的路线闯关：听故事、在地图上找城池、集齐8位传奇英雄卡！</p>
     <div class="hero-actions">
@@ -248,9 +258,7 @@ section{margin-top:20px}
         </div>
         <div class="china-map-wrap">
           <svg class="china-svg" id="chinaSvg" viewBox="0 0 500 340" aria-label="三国古今对照交互地图">
-            <!-- Stylized China Outline -->
             <path d="M 355 32 L 415 38 L 435 72 L 390 105 L 368 128 L 385 162 L 402 205 L 372 258 L 315 288 L 265 282 L 235 302 L 195 275 L 155 268 L 115 225 L 65 190 L 58 140 L 115 110 L 175 118 L 235 95 L 295 88 L 335 65 Z" fill="#EFE6D1" stroke="#C5B698" stroke-width="2.5"/>
-            <!-- Three Kingdoms Territory Overlays -->
             <g id="kingdomOverlays">
               <path d="M 225 98 L 345 85 L 380 145 L 250 165 Z" fill="rgba(43,91,132,0.16)" stroke="rgba(43,91,132,0.4)" stroke-dasharray="4 4"/>
               <text x="295" y="122" font-size="13" font-weight="900" fill="#2B5B84" opacity="0.75">魏（曹操）</text>
@@ -259,12 +267,10 @@ section{margin-top:20px}
               <path d="M 265 175 L 388 168 L 365 262 L 268 255 Z" fill="rgba(200,58,43,0.14)" stroke="rgba(200,58,43,0.4)" stroke-dasharray="4 4"/>
               <text x="318" y="232" font-size="13" font-weight="900" fill="#C83A2B" opacity="0.75">吴（孙权）</text>
             </g>
-            <!-- Yellow River & Yangtze River -->
             <path d="M 165 145 Q 220 112 265 138 T 365 125" fill="none" stroke="#5B9BD5" stroke-width="3" opacity="0.7" stroke-linecap="round"/>
             <text x="225" y="114" font-size="10" fill="#3B75A8" font-weight="700">黄河</text>
             <path d="M 150 205 Q 225 215 285 195 T 388 182" fill="none" stroke="#4A89C8" stroke-width="3.5" opacity="0.75" stroke-linecap="round"/>
             <text x="275" y="208" font-size="10" fill="#3B75A8" font-weight="700">长江</text>
-            <!-- Interactive City Pins Container -->
             <g id="mapPinsLayer"></g>
           </svg>
           <div class="map-toggle-bar">
@@ -321,6 +327,19 @@ section{margin-top:20px}
 
 </div>
 
+<!-- Voice Selection Modal -->
+<div class="modal-mask" id="voiceModal" onclick="if(event.target===this)closeVoiceModal()">
+  <div class="modal-box">
+    <h3 style="font-size:20px;margin-bottom:4px">🎙️ 选择讲故事的声音</h3>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px">手机端已默认开启微软云端神经真人音色（晓晓故事姐姐），也可切换其他音色试听：</p>
+    <div class="voice-list" id="voiceList"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <button type="button" class="btn btn-ghost" style="flex:1;font-size:14px" onclick="testCurrentVoice()">🔊 试听当前音色</button>
+      <button type="button" class="btn btn-teal" style="flex:1;font-size:14px" onclick="closeVoiceModal()">选好了</button>
+    </div>
+  </div>
+</div>
+
 <!-- Parent Guide Modal -->
 <div class="modal-mask" id="parentModal" onclick="if(event.target===this)closeParentModal()">
   <div class="modal-box">
@@ -328,7 +347,7 @@ section{margin-top:20px}
     <p style="font-size:14px;color:var(--muted);margin:0 0 10px">
       1. <b>节奏建议</b>：不用一次玩完，每天闯 1 关（约 5~8 分钟）刚刚好。<br>
       2. <b>亲子互动</b>：每关结束后可以问孩子一句：“今天这位英雄，你最佩服他哪一点？”能用自己的话说出来，比背知识点更重要。<br>
-      3. <b>进度保存</b>：闯关进度自动保存在当前手机浏览器本地。
+      3. <b>云端伴读</b>：手机端已接入微软云端神经语音（晓晓故事姐姐 / 云希大哥哥），联网即可享受自然真人级朗读。
     </p>
     <div style="display:flex;gap:10px;margin-top:14px">
       <button type="button" class="btn btn-ghost" style="flex:1;font-size:14px;color:var(--red)" id="resetBtn">清空全部进度</button>
@@ -475,7 +494,6 @@ var CHAPTERS=[
  ]}
 ];
 
-/* Distinct cities on the SVG map */
 var MAP_CITIES=[
   {name:"河北涿州",label:"涿州",x:322,y:92},
   {name:"河南洛阳",label:"洛阳",x:282,y:135},
@@ -488,11 +506,12 @@ var MAP_CITIES=[
 ];
 
 var KEY="sanguo_adventure_v2";
+var VOICE_KEY="sanguo_cloud_voice_v1";
 var progress={done:{}};
 try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress={done:{}};}}catch(e){progress={done:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
 
-/* Web Audio Sound Effects (Zero external files needed) */
+/* Web Audio Sound Effects */
 var audioCtx=null;
 function playTone(type){
   try{
@@ -570,27 +589,179 @@ function fireConfetti(){
   draw();
 }
 
-/* TTS Voice Reader */
+/* =========================================================
+   Mobile-First Cloud Neural TTS Engine (Microsoft Xiaoxiao / Yunxi)
+   with Automatic Local SpeechSynthesis Fallback
+   ========================================================= */
+var CLOUD_VOICES=[
+  {id:"zh-CN-XiaoxiaoNeural",label:"晓晓 · 温柔故事姐姐",tag:"最推荐",rate:"-6%",pitch:"+2Hz"},
+  {id:"zh-CN-YunxiNeural",label:"云希 · 阳光说书哥哥",tag:"生动",rate:"-4%",pitch:"+0Hz"},
+  {id:"zh-CN-XiaoyiNeural",label:"晓伊 · 活泼可爱女声",tag:"童趣",rate:"-4%",pitch:"+4Hz"},
+  {id:"zh-CN-YunjianNeural",label:"云健 · 浑厚历史评书",tag:"豪迈",rate:"-5%",pitch:"-2Hz"},
+  {id:"local-device",label:"手机自带本地语音",tag:"离线可用",rate:"0%",pitch:"0Hz"}
+];
+
+var selectedCloudVoice="zh-CN-XiaoxiaoNeural";
+try{
+  var sv=localStorage.getItem(VOICE_KEY);
+  if(sv)selectedCloudVoice=sv;
+}catch(e){}
+
 var readerAudio=document.getElementById('readerAudio');
 var readToken=0, activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:0,playing:false};
-function setReadBtn(btn,playing){if(!btn)return;btn.classList.toggle('playing',playing);btn.setAttribute('aria-pressed',playing?'true':'false');var s=btn.querySelector('.read-label');if(s)s.textContent=playing?'停止':'读给我听';}
-function clearReadUI(){if(activeRead.el)activeRead.el.classList.remove('is-reading');if(activeRead.btn)setReadBtn(activeRead.btn,false);activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:readToken,playing:false};}
-function showReadToast(msg){var t=document.getElementById('readToast');if(!t)return;t.textContent=msg;t.className='show';clearTimeout(showReadToast._t);showReadToast._t=setTimeout(function(){t.className='';},3200);}
-function stopReading(){readToken++;try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}clearReadUI();}
-function cleanReadText(el){if(!el)return '';var t=el.textContent||'';return t.replace(/读给我听|读故事给我听|读冷知识|读题目|读点评|读喜报|停止/g,'').replace(/[★☆🚩🔊💡]/g,'').replace(/\s+/g,' ').trim();}
-function splitReadChunks(text){var chunks=[];if(!text)return chunks;var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];var buf='';for(var i=0;i<parts.length;i++){var s=parts[i];if(buf&&buf.length+s.length>160){chunks.push(buf);buf=s;}else{buf+=s;}}if(buf)chunks.push(buf);return chunks;}
-function speakReadChunk(chunk,token){try{if(!('speechSynthesis' in window)){stopReading();showReadToast('当前浏览器暂不支持语音朗读哦');return;}var u=new SpeechSynthesisUtterance(chunk);u.lang='zh-CN';u.rate=0.90;u.onend=function(){if(activeRead.token!==token||!activeRead.playing)return;activeRead.idx++;playReadNext();};u.onerror=function(){if(activeRead.token===token)stopReading();};speechSynthesis.speak(u);}catch(e){stopReading();}}
-function fallbackToSynth(token){if(activeRead.token!==token||!activeRead.playing||activeRead.mode!=='online')return;activeRead.mode='synth';playReadNext();}
-function playReadNext(){if(!activeRead.playing)return;if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}var token=activeRead.token,chunk=activeRead.chunks[activeRead.idx];if(activeRead.mode==='synth'){speakReadChunk(chunk,token);return;}try{readerAudio.src='https://fanyi.baidu.com/gettts?lan=zh&spd=4&source=web&text='+encodeURIComponent(chunk);var pr=readerAudio.play();if(pr&&pr.catch)pr.catch(function(){fallbackToSynth(token);});}catch(e){fallbackToSynth(token);}}
-function startReading(btn,el,rawText){var wasActive=(activeRead.btn===btn&&activeRead.playing);stopReading();if(wasActive)return;var text=rawText||cleanReadText(el);if(!text)return;activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,mode:'online',token:readToken,playing:true};if(el)el.classList.add('is-reading');if(btn)setReadBtn(btn,true);playReadNext();}
+
+function setReadBtn(btn,playing){
+  if(!btn)return;
+  btn.classList.toggle('playing',playing);
+  btn.setAttribute('aria-pressed',playing?'true':'false');
+  var s=btn.querySelector('.read-label');
+  if(s)s.textContent=playing?'停止':'读给我听';
+}
+function clearReadUI(){
+  if(activeRead.el)activeRead.el.classList.remove('is-reading');
+  if(activeRead.btn)setReadBtn(activeRead.btn,false);
+  activeRead={btn:null,el:null,chunks:[],idx:0,mode:'',token:readToken,playing:false};
+}
+function showReadToast(msg){
+  var t=document.getElementById('readToast');
+  if(!t)return;
+  t.textContent=msg; t.className='show';
+  clearTimeout(showReadToast._t);
+  showReadToast._t=setTimeout(function(){t.className='';},3200);
+}
+function stopReading(){
+  readToken++;
+  try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}
+  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+  clearReadUI();
+}
+function cleanReadText(el){
+  if(!el)return '';
+  var t=el.textContent||'';
+  return t.replace(/读给我听|读故事给我听|读冷知识|读题目|读点评|读喜报|停止/g,'')
+          .replace(/[★☆🚩🔊💡🎯📍🎉💪💬🪶]/g,'')
+          .replace(/\s+/g,' ').trim();
+}
+function splitReadChunks(text){
+  var chunks=[];
+  if(!text)return chunks;
+  var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];
+  var buf='';
+  for(var i=0;i<parts.length;i++){
+    var s=parts[i];
+    if(buf&&buf.length+s.length>140){chunks.push(buf);buf=s;}
+    else{buf+=s;}
+  }
+  if(buf)chunks.push(buf);
+  return chunks;
+}
+
+function getVoiceConfig(){
+  for(var i=0;i<CLOUD_VOICES.length;i++){
+    if(CLOUD_VOICES[i].id===selectedCloudVoice)return CLOUD_VOICES[i];
+  }
+  return CLOUD_VOICES[0];
+}
+
+/* Fallback: Mobile device built-in speechSynthesis */
+function speakLocalChunk(chunk,token){
+  try{
+    if(!('speechSynthesis' in window)){
+      stopReading();
+      showReadToast('当前手机浏览器暂不支持语音，请检查网络连接后再试');
+      return;
+    }
+    var u=new SpeechSynthesisUtterance(chunk);
+    u.lang='zh-CN';
+    u.rate=0.92;
+    u.pitch=1.06;
+    var voices=speechSynthesis.getVoices()||[];
+    for(var i=0;i<voices.length;i++){
+      if(/zh/i.test(voices[i].lang) && !/hk|yue/i.test(voices[i].lang)){
+        u.voice=voices[i];
+        break;
+      }
+    }
+    u.onend=function(){if(activeRead.token!==token||!activeRead.playing)return;activeRead.idx++;playReadNext();};
+    u.onerror=function(){if(activeRead.token===token)stopReading();};
+    speechSynthesis.speak(u);
+  }catch(e){stopReading();}
+}
+
+function fallbackToLocal(token){
+  if(activeRead.token!==token||!activeRead.playing)return;
+  activeRead.mode='local';
+  playReadNext();
+}
+
+function playReadNext(){
+  if(!activeRead.playing)return;
+  if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}
+  var token=activeRead.token, chunk=activeRead.chunks[activeRead.idx];
+  var cfg=getVoiceConfig();
+
+  if(activeRead.mode==='local' || cfg.id==='local-device'){
+    speakLocalChunk(chunk,token);
+    return;
+  }
+
+  /* Primary: Public Edge-TTS Neural Voice Audio Stream (Natural Human-like Voice) */
+  var url='https://tts.travisvn.com/api/tts?text='+encodeURIComponent(chunk)+'&voice='+encodeURIComponent(cfg.id)+'&rate='+encodeURIComponent(cfg.rate)+'&pitch='+encodeURIComponent(cfg.pitch);
+  try{
+    readerAudio.src=url;
+    var pr=readerAudio.play();
+    if(pr&&pr.catch)pr.catch(function(){fallbackToLocal(token);});
+  }catch(e){fallbackToLocal(token);}
+}
+
+function startReading(btn,el,rawText){
+  var wasActive=(activeRead.btn===btn&&activeRead.playing);
+  stopReading();
+  if(wasActive)return;
+  var text=rawText||cleanReadText(el);
+  if(!text)return;
+  var startMode=(selectedCloudVoice==='local-device')?'local':'cloud';
+  activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,mode:startMode,token:readToken,playing:true};
+  if(el)el.classList.add('is-reading');
+  if(btn)setReadBtn(btn,true);
+  playReadNext();
+}
+
 function toggleRead(btn,id){startReading(btn,document.getElementById(id));}
 function toggleReadSibling(btn){var row=btn.parentElement;var el=row?row.querySelector('.opt'):null;startReading(btn,el);}
 function readCurrent(btn,id){if(!cur)return;startReading(btn,document.getElementById(id));}
 function readMapFeedback(btn){startReading(btn,document.getElementById('mapFeedback'));}
 function readQuizFeedback(btn,qi){startReading(btn,document.getElementById('qfb'+qi));}
 function readReward(btn){startReading(btn,document.getElementById('rewardTextWrap'));}
-readerAudio.addEventListener('ended',function(){if(activeRead.playing&&activeRead.mode==='online'){activeRead.idx++;playReadNext();}});
-readerAudio.addEventListener('error',function(){if(activeRead.playing&&activeRead.mode==='online')fallbackToSynth(activeRead.token);});
+
+readerAudio.addEventListener('ended',function(){if(activeRead.playing&&activeRead.mode==='cloud'){activeRead.idx++;playReadNext();}});
+readerAudio.addEventListener('error',function(){if(activeRead.playing&&activeRead.mode==='cloud')fallbackToLocal(activeRead.token);});
+
+/* Voice Modal Controls */
+function openVoiceModal(){
+  playTone('click');
+  var listEl=document.getElementById('voiceList');
+  listEl.innerHTML=CLOUD_VOICES.map(function(v){
+    var isSel=(v.id===selectedCloudVoice);
+    return '<button type="button" class="voice-item '+(isSel?'active':'')+'" data-vid="'+v.id+'" onclick="selectVoice(this)">'+
+      '<span>'+v.label+'<span class="voice-tag">'+v.tag+'</span></span>'+
+      '<span>'+(isSel?'✓ 使用中':'点击试听')+'</span>'+
+    '</button>';
+  }).join('');
+  document.getElementById('voiceModal').classList.add('open');
+}
+function closeVoiceModal(){stopReading();document.getElementById('voiceModal').classList.remove('open');}
+function selectVoice(btn){
+  var vid=btn.getAttribute('data-vid');
+  if(!vid)return;
+  selectedCloudVoice=vid;
+  try{localStorage.setItem(VOICE_KEY,vid);}catch(e){}
+  openVoiceModal();
+  testCurrentVoice();
+}
+function testCurrentVoice(){
+  startReading(null,null,"小探险家你好！我是你的三国故事向导，准备好了吗？我们一起出发吧！");
+}
 
 /* Rank System */
 function getRankInfo(stars){
