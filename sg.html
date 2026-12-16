@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>三国游历闯关微信版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF3F0; --card:#FFFFFF; --card2:#F7FAF8; --ink:#1C2B27; --muted:#5B6B66;
+  --line:#D8E2DD; --red:#C0392B; --red-soft:#FDECEA; --teal:#17705F; --teal-soft:#E2F2EC;
+  --gold:#B7791F; --gold-soft:#FFF3D6; --blue:#2F5D8A; --blue-soft:#E6EEF7;
+  --shadow:0 6px 20px rgba(20,50,42,.10); --radius:18px; --bottom-padding:0px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121A17; --card:#1C2622; --card2:#222E29; --ink:#EDF3F0; --muted:#A9B8B2;
+  --line:#33423C; --red-soft:#3A2320; --teal-soft:#1E352E; --gold-soft:#3A2F16; --blue-soft:#1E2C3D;
+  --shadow:0 6px 20px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"]{min-height:44px}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.3;margin:0}
+a{color:var(--teal)}
+/* hero */
+.hero{background:linear-gradient(135deg,#173F35,#1B7A6B 60%,#2F5D8A);color:#fff;border-radius:22px;padding:22px 20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"三国";position:absolute;right:-8px;top:-22px;font-family:"Noto Serif SC",serif;font-size:120px;font-weight:900;opacity:.10;line-height:1;pointer-events:none}
+.hero .kicker{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.hero h1{font-size:32px;font-weight:900;margin:10px 0 6px}
+.hero p{margin:0;color:#DFF2EA;font-size:15px;max-width:34em}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 14px;min-width:96px}
+.stat b{display:block;font-size:20px;line-height:1.25}
+.stat span{font-size:12px;color:#CFE8DD}
+.hero .save-note{margin-top:12px;font-size:13px;background:rgba(0,0,0,.22);display:inline-block;padding:6px 10px;border-radius:10px;color:#FFE9A8}
+.parent-btn{position:absolute;top:14px;right:14px;z-index:5;background:rgba(255,255,255,.92);color:#173F35;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.rank-badge{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;background:linear-gradient(90deg,#B7791F,#D9A441);color:#fff;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14.5px;box-shadow:0 3px 10px rgba(0,0,0,.25);max-width:100%}
+.rank-badge #rankName{white-space:nowrap}
+.rank-badge small{font-weight:700;opacity:.85;font-size:12px}
+/* sections */
+section{margin-top:22px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-head h2{font-size:22px}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+.btn{appearance:none;border:0;border-radius:12px;padding:10px 18px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--red);color:#fff;width:100%}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stars{color:var(--gold);font-size:16px;letter-spacing:2px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.toolbar .btn{flex:1;min-width:140px}
+.progressbar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));width:0%;transition:width .4s}
+/* route map */
+.route-box{overflow:hidden;background:linear-gradient(180deg,#F7EFDB,#EFF3E4)}
+@media (prefers-color-scheme: dark){.route-box{background:linear-gradient(180deg,#2A2416,#1E2A24)}}
+#routeSvg{display:block;width:100%;height:auto}
+.flag-node{cursor:pointer}
+.flag-node .halo{fill:none;stroke:var(--red);stroke-width:2;opacity:0}
+.flag-node.current .halo{opacity:.55;animation:haloPulse 1.4s ease-out infinite}
+@keyframes haloPulse{0%{opacity:.55}100%{opacity:0}}
+.flag-label{font-size:12.5px;font-weight:700;fill:var(--ink)}
+.flag-title{font-size:13px;font-weight:900;fill:var(--ink)}
+#cartMarker{transition:transform .9s cubic-bezier(.45,.05,.35,1)}
+/* compare map */
+.map-box{overflow:hidden}
+.map-stage{position:relative;height:360px;background:#DCE9E2;overflow:hidden}
+@media(max-width:560px){.map-stage{height:320px}}
+.layer{position:absolute;inset:0}
+.layer svg{display:block;width:100%;height:100%}
+.layer-modern{background:#E8EFF5}
+.layer-ancient{background:#F3E9D2;clip-path:inset(0 50% 0 0)}
+.layer-label{position:absolute;top:10px;font-size:12px;font-weight:900;background:rgba(255,255,255,.92);color:#333;padding:3px 9px;border-radius:999px;z-index:3}
+.map-controls{padding:12px 16px 16px}
+.map-controls input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.map-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.map-legend b{color:var(--ink)}
+/* play */
+#playArea{display:none}
+#playArea.open{display:block}
+.step{border-top:1px dashed var(--line);padding:14px 0}
+.step:first-of-type{border-top:0}
+.step h4{margin:0 0 6px;font-size:16px}
+.step h4 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-size:14px;margin-right:6px;vertical-align:2px}
+.story{font-size:16px;background:var(--gold-soft);border-radius:14px;padding:12px 14px}
+.fact{font-size:14px;color:var(--muted);margin-top:8px}
+.fact b{color:var(--gold)}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);width:100%}
+.opt.correct{border-color:var(--teal);background:var(--teal-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.opt.hinted{opacity:.38;text-decoration:line-through;pointer-events:none}
+.feedback{font-size:14px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--teal-soft)} .feedback.bad{background:var(--red-soft)}
+.q{margin-top:14px} .q p.qtext{font-weight:700;font-size:16px;margin:0 0 4px}
+.reward{display:none;text-align:center;padding:16px;border-radius:14px;background:linear-gradient(135deg,var(--gold-soft),var(--teal-soft))}
+.reward.show{display:block}
+.reward .big{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:900}
+/* guide bubble */
+.guide{display:flex;gap:12px;align-items:flex-start;background:var(--blue-soft);border-radius:16px;padding:12px 14px;margin-top:12px}
+.guide .gface{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:24px;font-weight:900;color:#fff;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.guide .gname{font-weight:900;font-size:14px}
+.guide .gspeech{font-size:15px;margin:2px 0 0}
+.bubble-wrap{flex:1;min-width:0}
+/* hint */
+.hint-btn{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;min-height:44px}
+.hint-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:var(--muted);background:var(--card2)}
+.hint-row{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint-row span{font-size:12px;color:var(--muted)}
+/* detective map */
+.det-wrap{position:relative;border-radius:14px;overflow:hidden;background:#F3E9D2;border:1px solid var(--line)}
+.det-wrap svg{display:block;width:100%;height:auto}
+.det-dot{cursor:pointer}
+.det-dot .pulse{fill:var(--red);opacity:.35;animation:dotPulse 1.3s ease-out infinite}
+@keyframes dotPulse{0%{opacity:.5}100%{opacity:0}}
+.det-dot .core{fill:var(--red);stroke:#fff;stroke-width:2.5}
+.det-dot text{font-size:12.5px;font-weight:900;fill:#333}
+.det-dot.done{cursor:default}
+.det-dot.done .pulse{animation:none;opacity:0}
+.det-dot.right .core{fill:var(--teal)}
+.det-dot.wrongpick .core{fill:#888}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6;animation:sparkFly .75s ease-out forwards}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+/* album */
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:560px){.album{grid-template-columns:repeat(2,1fr)}}
+.collect{border-radius:14px;padding:14px 10px;text-align:center;border:1px solid var(--line);background:var(--card2);cursor:pointer;perspective:600px}
+.collect .face{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:26px;font-weight:900;color:#fff}
+.collect.locked{opacity:.55;cursor:default} .collect.locked .face{background:#9AA8A2!important}
+.collect p{margin:0;font-weight:900;font-size:15px} .collect small{color:var(--muted)}
+.collect .stats{margin-top:8px;font-size:12.5px;text-align:left;display:grid;gap:2px}
+.collect .stats .srow{display:flex;justify-content:space-between;gap:6px}
+.collect .stats .sv{color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.collect .quote{margin-top:8px;font-size:13px;font-style:italic;color:var(--blue);background:var(--blue-soft);border-radius:10px;padding:6px 8px}
+.collect.just-earned{animation:cardFlip .9s cubic-bezier(.3,.7,.4,1)}
+@keyframes cardFlip{0%{transform:rotateY(0) scale(1)}40%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg) scale(1)}}
+.foot{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
+#finishBanner{display:none;background:linear-gradient(135deg,#B7791F,#C0392B);color:#fff;border-radius:18px;padding:18px;text-align:center}
+#finishBanner.show{display:block}
+#finishBanner h3{font-size:22px;margin-bottom:4px}
+/* modals */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,20,16,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:18px}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--card);color:var(--ink);border-radius:20px;max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.modal-box h3{font-size:20px;margin-bottom:8px}
+.modal-box p{font-size:14px;color:var(--muted)}
+.modal-box .close-row{margin-top:14px;text-align:center}
+.corr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:560px){.corr{grid-template-columns:1fr}}
+.corr-item{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.corr-item .no{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.rank-pop{text-align:center}
+.rank-pop .crown{font-family:"Noto Serif SC",serif;font-size:44px;font-weight:900;color:var(--gold)}
+.rank-pop .newrank{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:900;color:var(--red)}
+/* confetti */
+#confettiLayer{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti-piece{position:absolute;top:-16px;width:10px;height:14px;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(105vh) rotate(720deg)}}
+/* click-to-read */
+.read-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;min-height:44px;line-height:1.2;white-space:nowrap}
+.read-btn svg{flex:0 0 18px}
+.read-btn.playing{background:var(--red)}
+.read-btn-small{padding:6px 10px;font-size:13px}
+.read-btn-ghost{background:var(--card2);color:var(--teal);border:2px solid var(--teal)}
+.read-btn-ghost.playing{background:var(--red);color:#fff;border-color:var(--red)}
+.read-row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:8px}
+.read-row>p{flex:1 1 200px}
+.read-hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.is-reading{outline:3px solid var(--gold)!important;outline-offset:2px;box-shadow:0 0 0 5px rgba(183,121,31,.20)!important}
+.story.is-reading{background:#FFE9A8;color:#1C2B27}
+@media (prefers-color-scheme: dark){.story.is-reading{background:#5A4712;color:#FFF3D6}}
+.opt-row{display:flex;gap:8px;align-items:stretch}
+.opt-row .opt{flex:1 1 auto;width:auto}
+.opt-row .read-btn{border-radius:12px;align-self:stretch}
+.feedback-read{display:none;margin-top:6px}
+.feedback-read.show{display:inline-flex}
+.hero-read{margin-top:12px}
+#readerAudio{display:none}
+#readToast{position:fixed;left:16px;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);background:#1C2B27;color:#fff;font-size:15px;font-weight:700;line-height:1.5;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s;z-index:95;text-align:center}
+#readToast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){
+  .guide .gface,.det-dot .pulse,.flag-node.current .halo{animation:none}
+  #cartMarker{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <button type="button" class="parent-btn" id="parentBtn">家长指南</button>
+    <span class="kicker">小小探险家 · 出发游三国！</span>
+    <h1>三国游历大闯关</h1>
+    <p id="heroIntro">背上小行囊，从桃园出发！听故事、在地图上找城市、答对问题，就能集到英雄卡，一路走到三分天下。</p>
+    <div class="hero-read"><button type="button" class="read-btn" style="background:#fff;color:#173F35" onclick="toggleRead(this,'heroIntro','hero')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button></div>
+    <div><span class="rank-badge" id="rankBadge"><span id="rankName">主公称号：初出茅庐 · 小校尉</span><small id="rankNext"></small></span></div>
+    <div class="hero-stats">
+      <div class="stat"><b id="statDone">0 / 8</b><span>已闯过的关</span></div>
+      <div class="stat"><b id="statStars">0</b><span>收集的星星 ★</span></div>
+      <div class="stat"><b id="statCards">0 张</b><span>英雄卡</span></div>
+    </div>
+    <div><span class="save-note" id="saveNote">进度会自动保存在这台手机的浏览器里，下次打开接着玩</span></div>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>寻宝路线图</h2><p>沿着小路一关一关走，小马车会陪你前进</p></div>
+    <div class="card pad" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>总进度</span><span id="progressText">0%</span></div>
+      <div class="progressbar" style="margin-top:6px"><i id="progressBar"></i></div>
+      <div class="toolbar">
+        <button class="btn btn-teal" id="continueBtn">继续上次的进度</button>
+        <button class="btn btn-ghost" id="resetBtn">重新开始（清空进度）</button>
+        <button class="btn btn-ghost" id="soundBtn">音效：开</button>
+      </div>
+    </div>
+    <div class="card route-box"><svg id="routeSvg" viewBox="0 0 360 600" role="img" aria-label="三国寻宝路线图，共8关"></svg></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>古今地图对对碰</h2><p>拖动滑杆，看看三国时候和今天有什么不一样</p></div>
+    <div class="card map-box">
+      <div class="map-stage" id="mapStage">
+        <div class="layer layer-modern" id="layerModern"></div>
+        <div class="layer layer-ancient" id="layerAncient"></div>
+      </div>
+      <div class="map-controls">
+        <input type="range" id="mapSlider" min="0" max="100" value="50" aria-label="对比三国地图和今天地图">
+        <div class="map-legend"><span>◀ 拉到左边多看<b>三国</b></span><span>拉到右边多看<b>今天</b> ▶</span><span>小发现：国家变了，但洛阳、成都这些城市还在原来的地方！地图上蓝色的线是黄河，金色的线是长江。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="playSection">
+    <div class="card pad" id="playArea">
+      <h2 id="playTitle" style="font-size:22px"></h2>
+      <p id="playSub" style="color:var(--muted);margin:4px 0 0;font-size:14px"></p>
+      <div class="guide">
+        <div class="gface" id="guideFace">刘</div>
+        <div class="bubble-wrap">
+          <div class="gname" id="guideName">向导</div>
+          <p class="gspeech" id="guideSpeech"></p>
+          <div class="read-row"><button type="button" class="read-btn read-btn-small" onclick="toggleRead(this,'guideSpeech','guide')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button></div>
+        </div>
+      </div>
+      <p class="read-hint">不会读的字不用怕：点绿色的「读给我听」就会读出来（需要联网），点一下很快就开始；再点一次就停。正在读的那一段会用金色框标出来。</p>
+      <div class="step"><h4><span class="n">1</span>故事小站 · 先听故事</h4><div class="story" id="playStory"></div><div class="read-row"><button type="button" class="read-btn" onclick="toggleRead(this,'playStory','s')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button><button type="button" class="read-btn read-btn-ghost" onclick="toggleRead(this,'playFact','f')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读小知识</span></button></div><p class="fact" id="playFact"></p></div>
+      <div class="step"><h4><span class="n">2</span>地图侦探 · 在地图上点一点</h4><div class="read-row" style="margin-top:0"><p style="margin:0;font-size:15px" id="mapQText"></p><button type="button" class="read-btn" onclick="toggleRead(this,'mapQText','mapq')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button></div>
+      <div class="det-wrap" id="detWrap" style="margin-top:10px"></div>
+      <div class="hint-row"><button type="button" class="hint-btn" id="mapHintBtn" onclick="useHint('map')">求助军师锦囊</button><span>每关只有1个锦囊，用掉就没啦，想好再用</span></div>
+      <div class="feedback" id="mapFeedback"></div><button type="button" class="read-btn read-btn-small feedback-read" id="mapFeedbackBtn" onclick="toggleRead(this,'mapFeedback','mapfb')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button></div>
+      <div class="step"><h4><span class="n">3</span>知识闯关 · 答对3道题</h4><div id="quizBox"></div></div>
+      <div class="step"><div class="reward" id="rewardBox"><div id="rewardTextWrap"><div class="big" id="rewardTitle"></div><p id="rewardText" style="margin:6px 0"></p><div class="stars" id="rewardStars"></div></div><div class="read-row" style="justify-content:center"><button type="button" class="read-btn" onclick="toggleRead(this,'rewardTextWrap','reward')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">读给我听</span></button></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" id="finishBtn" disabled style="flex:1;min-width:160px">完成这一关，收下英雄卡</button><button class="btn btn-ghost" id="closePlayBtn">先回路线图</button></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>我的英雄图鉴</h2><p>闯过一关，点亮一位英雄；点一点卡片，能听他说经典台词</p></div>
+    <div id="finishBanner"><h3>太厉害了，你游完了整个三国！</h3><p style="margin:0">8位英雄集齐了。可以把这一页截图发给家人看看，也可以重新挑战，争取每一关都拿3颗星。</p></div>
+    <div style="height:12px"></div>
+    <div class="album" id="album"></div>
+  </section>
+
+  <p class="foot">故事为原创讲述，帮助小朋友理解三国历史大事件；游历顺序参考《汤小团·纵横三国卷》8册。</p>
+</div>
+
+<div class="modal-overlay" id="parentModal" role="dialog" aria-modal="true" aria-label="家长指南">
+  <div class="modal-box">
+    <h3>家长指南</h3>
+    <p><b style="color:var(--ink)">读过书的玩法（故事复习关）：</b>每关题目就藏在这一册的故事里，答题前先想一想书里是怎么讲的，答对说明真的记住了。</p>
+    <p><b style="color:var(--ink)">没读过书的玩法（先听故事再闯关）：</b>完全没关系，每关开头都有一小段故事，听完就能答题，玩着玩着就把三国大事认识了一遍。</p>
+    <p><b style="color:var(--ink)">陪玩小提示：</b>不用一次玩完，每天1关、约10分钟正好。每关结束后可以聊一句：“今天这个故事里，你最喜欢谁？为什么？”——能说出来，比答对题更能记住历史。进度保存在打开链接的这台手机浏览器本地，换手机或清理浏览器数据后会重新开始。</p>
+    <p style="margin-bottom:2px"><b style="color:var(--ink)">地名古今对照：</b></p>
+    <div class="corr" id="corrList"></div>
+    <div class="close-row"><button class="btn btn-teal" id="parentClose">知道啦</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rankModal" role="dialog" aria-modal="true" aria-label="称号晋升">
+  <div class="modal-box rank-pop">
+    <div class="crown">晋升啦！</div>
+    <p style="margin:4px 0">你的主公称号升级为</p>
+    <div class="newrank" id="rankNewName"></div>
+    <p id="rankNewText"></p>
+    <div class="close-row"><button class="btn btn-primary" id="rankClose" style="width:auto;padding-left:28px;padding-right:28px">太棒了，继续闯关</button></div>
+  </div>
+</div>
+
+<div id="confettiLayer" aria-hidden="true"></div>
+<audio id="readerAudio" preload="auto" aria-hidden="true"></audio>
+<div id="readToast" role="status" aria-live="polite"></div>
+<script>
+var COLORS=["#C0392B","#2F5D8A","#17705F","#B7791F","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
+var CHAPTERS=[
+{id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",placeA:"涿郡",placeM:"河北涿州",intro:"天下大乱时，刘备、关羽、张飞在桃园里结拜成兄弟，发誓一起做大事。",story:"很久以前，东汉末年，天下不太平。一个卖草鞋的年轻人叫刘备，他遇到了脸很红、胡子很长的关羽，还有嗓门特别大的张飞。三个人特别合得来，就在开满桃花的园子里结拜成兄弟，说好：不求同年同月同日生，但求一起努力、互相帮助。从这一天起，三兄弟的故事开始啦！",fact:"冷知识：刘备以前是卖草鞋的，关羽卖过枣，张飞卖过猪肉——都是普通人，靠本事和义气闯天下。",mapQ:"桃园结义发生在涿郡，它今天是哪里？在地图上点一点发光的圆点！",mapOpts:["河北涿州","四川成都","江苏南京","河南洛阳"],mapAns:0,mapXY:[[258,52],[104,196],[292,168],[206,118]],
+stats:[3,4,4],quote:"兄弟齐心，一起努力，就没有办不成的事！",cheer:"哈哈，答对啦！咱们兄弟齐心，什么难关都不怕！",comfort:"莫急莫急。想想桃园里我们说过的话，再试一次，我陪着你。",hi:"我是本关向导刘备，咱们一起闯！",
+quiz:[
+{q:"桃园里结拜的三兄弟是谁？",opts:["刘备、关羽、张飞","曹操、孙权、周瑜","诸葛亮、赵云、黄忠"],ans:0,why:"对啦！刘备是大哥，关羽二弟，张飞三弟。"},
+{q:"刘备在认识关羽、张飞之前是做什么的？",opts:["卖草鞋","当皇帝","教书先生"],ans:0,why:"刘备年轻时卖草鞋，所以后来大家说他是“织席贩履”出身。"},
+{q:"三兄弟结拜时最重要的约定是什么？",opts:["一起互相帮助、共同努力","谁跑得快谁当大哥","每天一起吃桃子"],ans:0,why:"他们讲的是“义气”：有难同当，有福同享。"}]},
+{id:2,book:"第2册",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",placeA:"洛阳",placeM:"河南洛阳",intro:"大坏蛋董卓带兵进了都城洛阳，天下更乱了，英雄们要想办法对付他。",story:"都城洛阳来了一个凶巴巴的大军阀，叫董卓。他欺负小皇帝，还到处欺负人，大家都怕他。董卓身边有一员超级猛将叫吕布，骑着赤兔马，拿着方天画戟，几乎没人打得过他。后来，聪明的大臣王允想出了一个巧妙的办法，让董卓和吕布闹翻了——对付强大的敌人，有时候智慧比力气更管用！",fact:"冷知识：“人中吕布，马中赤兔”，说的是吕布和他的赤兔马都是顶尖的。",mapQ:"董卓进的都城洛阳，今天在哪个省？在地图上点一点发光的圆点！",mapOpts:["河南省","四川省","江苏省","河北省"],mapAns:0,mapXY:[[214,128],[104,196],[292,168],[258,52]],
+stats:[5,2,3],quote:"人中吕布，马中赤兔！看我的方天画戟！",cheer:"好眼力！不愧是能识得我吕布本事的人！",comfort:"哼，这点小事算什么？稳住心神，再看仔细些！",hi:"我是吕布，骑上赤兔马，我带你冲进洛阳城！",
+quiz:[
+{q:"带兵进洛阳、欺负小皇帝的人是谁？",opts:["董卓","刘备","孙权"],ans:0,why:"是董卓。他的到来让东汉变得更加混乱。"},
+{q:"吕布最有名的宝马叫什么？",opts:["赤兔马","乌骓马","白龙马"],ans:0,why:"赤兔马跑得飞快，是三国里最有名的马之一。"},
+{q:"王允对付董卓和吕布，用的是什么？",opts:["巧妙的计策","比武大会","赛跑比赛"],ans:0,why:"这叫“连环计”——记住，智慧也是超能力！"}]},
+{id:3,book:"第3册",title:"曹操当家",hero:"曹操",heroTitle:"聪明又厉害的枭雄",placeA:"许昌",placeM:"河南许昌",intro:"曹操把小皇帝接到许昌，慢慢成了北方最有实力的人。",story:"天下乱成一团的时候，有一个人特别聪明、也特别能干，他就是曹操。他把被董卓欺负过的小皇帝接到许昌保护起来，这样他做事就有了名正言顺的理由，大家叫这招“挟天子以令诸侯”。曹操还很爱惜人才，谁有本事他就用谁，所以他的队伍越来越强大，北方慢慢被他统一了。",fact:"冷知识：曹操不但是军事家，还是大诗人，他写过“老骥伏枥，志在千里”。",mapQ:"曹操把都城定在许昌，许昌今天在哪个省？在地图上点一点发光的圆点！",mapOpts:["河南省","湖北省","四川省","陕西省"],mapAns:0,mapXY:[[214,128],[204,182],[104,196],[158,138]],
+stats:[4,5,5],quote:"老骥伏枥，志在千里！有本事的人，我都欢迎！",cheer:"好！有眼光，有胆识，正是我曹操欣赏的人才！",comfort:"胜败乃兵家常事。静下心来想一想，答案就在故事里。",hi:"我是曹操。记住：谁有本事，我就用谁。跟我来！",
+quiz:[
+{q:"“挟天子以令诸侯”说的是谁的做法？",opts:["曹操","张飞","周瑜"],ans:0,why:"曹操迎接汉献帝到许昌，借皇帝的名义号令各地。"},
+{q:"曹操除了打仗，还很擅长什么？",opts:["写诗","做木匠","养蜜蜂"],ans:0,why:"曹操和他的两个儿子曹丕、曹植，都是有名的诗人。"},
+{q:"曹操的队伍为什么越来越强？",opts:["他爱惜人才，谁有本事就用谁","他运气一直特别好","别人都主动认输"],ans:0,why:"爱惜人才，是曹操成功的重要原因。"}]},
+{id:4,book:"第4册",title:"官渡大决战",hero:"郭嘉",heroTitle:"曹操的鬼才军师",placeA:"官渡",placeM:"河南中牟一带",intro:"北方最强的袁绍带大军南下，曹操听了军师郭嘉的主意，用计谋以少胜多。",story:"北方有个大地主叫袁绍，兵多粮多，他带着大军来打曹操。曹操的兵比袁绍少很多，粮食也快吃完了。军师郭嘉一点都不慌，他仔细分析了袁绍和曹操的十个不同，断定曹操能赢。后来曹操得到重要消息：袁绍的粮食都堆在乌巢！曹操亲自带兵夜里偷袭乌巢，一把火烧掉了粮仓。袁绍的军队没饭吃，一下子就乱了。这一仗之后，曹操成了北方最强的人。",fact:"冷知识：郭嘉是曹操最信任的军师之一，人称“鬼才”，他写的分析叫《十胜十败论》。",mapQ:"官渡在今天的河南，离哪个现代地名最近？在地图上点一点发光的圆点！",mapOpts:["中牟一带","成都平原","南京城下","涿州城外"],mapAns:0,mapXY:[[220,124],[104,196],[292,168],[258,52]],
+stats:[2,5,4],quote:"兵贵神速，出其不意，才能以少胜多！",cheer:"妙啊！这一步正合我意，你比袁绍的谋士们聪明多啦！",comfort:"别慌。打仗先动脑：对方的粮食在哪？弱点在哪？想通了再选。",hi:"我是郭嘉，曹操的军师。这一关，咱们靠脑子赢！",
+quiz:[
+{q:"官渡之战，曹操的对手是谁？",opts:["袁绍","刘备","孙权"],ans:0,why:"袁绍当时是北方实力最强的人。"},
+{q:"曹操打赢的关键一招是什么？",opts:["夜袭乌巢，烧掉对方粮仓","挖了一条大河","请来大象帮忙"],ans:0,why:"军队没了粮食就没法打仗，所以粮仓特别重要。"},
+{q:"官渡之战最有名的地方是什么？",opts:["以少胜多","双方都没打就回家了","打了一百年"],ans:0,why:"兵少的一方靠计谋赢了兵多的一方。"}]},
+{id:5,book:"第5册",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"最聪明的军师",placeA:"隆中",placeM:"湖北襄阳",intro:"刘备三次去请诸葛亮出山，从此有了最厉害的军师。",story:"刘备一直想做成大事，可是身边缺一个出主意的高手。听说隆中住着一位特别聪明的年轻人诸葛亮，刘备就带着关羽、张飞去请他。第一次，没见到；第二次，还是没见到；第三次，刘备耐心地等诸葛亮睡醒午觉，才终于见上面。诸葛亮被刘备的诚心感动，决定出山帮忙，还为刘备规划了未来的大方向。",fact:"冷知识：诸葛亮那时候才27岁左右，住在草房子里读书种地，人称“卧龙先生”。",mapQ:"诸葛亮住的隆中，今天是哪里？在地图上点一点发光的圆点！",mapOpts:["湖北襄阳","河南洛阳","四川成都","江苏南京"],mapAns:0,mapXY:[[186,172],[210,112],[104,196],[292,168]],
+stats:[2,5,5],quote:"鞠躬尽瘁，死而后已。这是我一生的承诺。",cheer:"羽扇轻摇，妙计已成。你的聪慧，不在亮之下！",comfort:"莫急。亮当年也是一遍遍读书、一遍遍想，才想明白的。再读一遍故事吧。",hi:"我是诸葛亮，人称卧龙。摇一摇羽扇，跟我出山吧！",
+quiz:[
+{q:"刘备一共去了几次才请到诸葛亮？",opts:["三次","一次","十次"],ans:0,why:"这就是成语“三顾茅庐”的来历，比喻诚心诚意请人。"},
+{q:"诸葛亮的外号叫什么？",opts:["卧龙","飞虎","神算子"],ans:0,why:"“卧龙”意思是藏着的龙，还没飞起来就已经很厉害。"},
+{q:"刘备请到诸葛亮，靠的是什么？",opts:["诚心和耐心","送了很多金子","力气最大"],ans:0,why:"第三次去时刘备还耐心等他睡醒，特别有诚意。"}]},
+{id:6,book:"第6册",title:"赤壁之战",hero:"周瑜",heroTitle:"吴国大都督",placeA:"赤壁",placeM:"湖北赤壁",intro:"曹操带大军南下，孙权和刘备联手，在赤壁用火攻打赢了这一仗。",story:"统一北方后，曹操带着大军往南打，想一口气统一天下。刘备和孙权决定联手，在长江边的赤壁迎战。吴国大都督周瑜发现：曹军大多是北方人，不习惯坐船，还把战船连在一起。于是他们想出火攻的好办法，又等来了东南风——大火借着风势烧向曹军的船队。这一仗打完，曹操只好退回北方，天下慢慢分成了三份。",fact:"冷知识：诸葛亮“借东风”的故事就发生在这里——其实是他懂得看天气。",mapQ:"赤壁之战发生在长江边，今天的赤壁市在哪个省？在地图上点一点发光的圆点！",mapOpts:["湖北省","湖南省","江西省","安徽省"],mapAns:0,mapXY:[[204,182],[196,216],[240,208],[254,176]],
+stats:[4,5,4],quote:"大丈夫遇知己之主，当肝脑涂地，拼尽全力！",cheer:"好一把火！这一仗，你打得比我周瑜还漂亮！",comfort:"江上风急，心不能急。想想曹军怕什么、风往哪边吹，再选。",hi:"我是大都督周瑜。长江之上，看我号令三军！",
+quiz:[
+{q:"赤壁之战里，哪两家联手打曹操？",opts:["孙权和刘备","袁绍和董卓","曹操和吕布"],ans:0,why:"孙刘联军，是这一仗能赢的重要原因。"},
+{q:"周瑜打赢曹操用的主要办法是什么？",opts:["火攻","挖地道","断水源"],ans:0,why:"曹军船连在一起、又刮东南风，正适合火攻。"},
+{q:"赤壁之战后，天下变成了什么样子？",opts:["慢慢分成魏、蜀、吴三份","马上完全统一","曹操当了全天下的皇帝"],ans:0,why:"这一仗奠定了三国鼎立的局面。"}]},
+{id:7,book:"第7册",title:"刘备入蜀",hero:"赵云",heroTitle:"常胜将军",placeA:"成都",placeM:"四川成都",intro:"刘备来到富饶的蜀地，在成都站稳了脚跟。",story:"赤壁之战后，刘备听从诸葛亮的规划，一步步向西发展，来到了土地肥沃、粮食很多的益州，也就是今天的四川。他手下有关羽、张飞、赵云、诸葛亮，大家齐心协力。赵云特别勇敢又细心，曾经在乱军中救出小主人刘禅。后来刘备在成都建立了自己的国家，叫蜀汉——三兄弟当年在桃园的梦想，终于走出了最重要的一步。",fact:"冷知识：成都平原自古粮食多、生活安稳，有“天府之国”的美名。",mapQ:"刘备建立蜀汉的都城成都，今天是哪个省的省会？在地图上点一点发光的圆点！",mapOpts:["四川省","云南省","贵州省","重庆市"],mapAns:0,mapXY:[[104,190],[92,246],[128,232],[140,214]],
+stats:[5,4,4],quote:"子龙一身都是胆！有我在，谁也别想伤害小主人！",cheer:"漂亮！枪法如神，眼力也如神，你就是小赵云！",comfort:"战场上我从不慌。你也稳住，慢慢看，答案跑不掉。",hi:"我是赵云，常山赵子龙！这一关，我护你前行！",
+quiz:[
+{q:"蜀汉的都城是哪里？",opts:["成都","洛阳","建业"],ans:0,why:"成都就是今天四川省的省会。"},
+{q:"在乱军中救出小主人刘禅的将军是谁？",opts:["赵云","吕布","华雄"],ans:0,why:"赵云单骑救主，是三国里最有名的故事之一。"},
+{q:"四川为什么被称为“天府之国”？",opts:["土地肥沃、粮食多、生活富足","天上掉馅饼","山特别高"],ans:0,why:"成都平原浇灌方便，庄稼长得好。"}]},
+{id:8,book:"第8册",title:"三分天下",hero:"司马懿",heroTitle:"最能沉住气的对手",placeA:"成都与汉中",placeM:"四川成都 · 陕西汉中",intro:"魏、蜀、吴三个国家形成，诸葛亮北伐，遇上了最沉得住气的对手司马懿。",story:"到了公元220年以后，天下正式分成三个国家：北边的魏、南边的吴、西南的蜀汉，这就叫“三国鼎立”。刘备去世后，诸葛亮当了丞相，他写下有名的《出师表》，一次次带兵北伐，想完成刘备的愿望。和他对战的是魏国大将司马懿，这个人最大的本事是沉得住气：不管诸葛亮怎么挑战，他都稳稳守住，最后等到了胜利的机会。诸葛亮一辈子勤勤恳恳，最后累倒在军营里。后人用“鞠躬尽瘁”来形容他。三国的故事虽然讲完了，但这些人物和道理，我们一直记到今天。",fact:"冷知识：从桃园结义到三国鼎立，大约过了40年——比你爸爸妈妈的年龄还要长一点。",mapQ:"蜀汉丞相诸葛亮北伐时常驻的汉中，今天在哪个省？在地图上点一点发光的圆点！",mapOpts:["陕西省","甘肃省","河南省","山东省"],mapAns:0,mapXY:[[158,138],[96,104],[214,128],[262,96]],
+stats:[3,5,5],quote:"沉得住气，等得起，才能等到最好的时机。",cheer:"好定力！连诸葛亮都要夸你一句：此子不可小看！",comfort:"急什么？诸葛亮来了我都不急。深吸一口气，再看一遍题目。",hi:"我是司马懿。最后一关，拼的是耐心和智慧，跟我来！",
+quiz:[
+{q:"“三国鼎立”里的三个国家是哪三个？",opts:["魏、蜀汉、吴","秦、汉、唐","宋、元、明"],ans:0,why:"魏在北，蜀汉在西南，吴在东南。"},
+{q:"形容诸葛亮尽心尽力一辈子的词是什么？",opts:["鞠躬尽瘁","三顾茅庐","火烧赤壁"],ans:0,why:"出自诸葛亮的《后出师表》，后人一直用它夸奖尽责的人。"},
+{q:"吴国的都城建业，今天是哪个城市？",opts:["南京","杭州","苏州"],ans:0,why:"建业就是今天江苏省的南京市。"}]}
+];
+var CORR=[["涿郡","河北涿州","桃园结义的地方"],["洛阳","河南洛阳","东汉都城，董卓进京"],["许昌","河南许昌","曹操迎汉献帝"],["官渡","河南中牟一带","以少胜多的战场"],["隆中","湖北襄阳","诸葛亮住的草庐"],["赤壁","湖北赤壁","火攻大胜的江边"],["成都","四川成都","蜀汉都城"],["建业","江苏南京","吴国都城"]];
+var RANKS=[[0,"初出茅庐 · 小校尉","星星还不多，继续闯关，称号会越来越威风！"],[5,"智勇双全 · 大将军","你已经攒下不少星星，将军的铠甲穿上啦！"],[11,"名震天下 · 大都督","名震天下！离一统三国只差最后几颗星！"],[19,"一统三国 · 小主公","最高称号到手，你就是一统三国的小主公！"]];
+var KEY="sanguo_weixin_progress_v1";
+var progress={done:{},rankIdx:0};
+try{var saved=localStorage.getItem(KEY); if(saved){var p0=JSON.parse(saved); if(p0&&p0.done)progress.done=p0.done; if(p0&&typeof p0.rankIdx==="number")progress.rankIdx=p0.rankIdx;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
+function totalStars(){var s=0;for(var k in progress.done)s+=progress.done[k];return s;}
+function doneCount(){return Object.keys(progress.done).length;}
+function rankIdxFor(stars){var idx=0;for(var i=0;i<RANKS.length;i++){if(stars>=RANKS[i][0])idx=i;}return idx;}
+/* sound effects: Web Audio synthesized, no audio files */
+var SOUND_ON=true, AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==="suspended"){AC.resume();}return AC;}
+function tone(freq,t0,dur,type,vol,slideTo){if(!SOUND_ON)return;var c=ac();if(!c)return;try{var o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,c.currentTime+t0);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,c.currentTime+t0+dur);g.gain.setValueAtTime(0.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol||0.15,c.currentTime+t0+0.015);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+0.05);}catch(e){}}
+function sfxClick(){tone(720,0,0.07,"square",0.06);tone(420,0.02,0.06,"square",0.05);}
+function sfxDrum(){tone(150,0,0.16,"sine",0.28,70);tone(90,0.02,0.14,"triangle",0.2,55);}
+function sfxGood(){tone(659,0,0.12,"sine",0.16);tone(880,0.1,0.12,"sine",0.16);tone(1046,0.2,0.2,"sine",0.16);}
+function sfxBad(){tone(196,0,0.22,"sawtooth",0.07,147);}
+function sfxFanfare(){var seq=[523,523,523,659,784,1046];for(var i=0;i<seq.length;i++){tone(seq[i],i*0.13,0.24,"triangle",0.2);}tone(1318,0.82,0.4,"triangle",0.18);}
+function buzz(pat){try{if(navigator.vibrate)navigator.vibrate(pat);}catch(e){}}
+document.addEventListener("pointerdown",function(){ac();},{once:true});
+document.addEventListener("click",function(e){var t=e.target;if(t&&t.closest&&t.closest(".opt,.flag-node,.det-dot"))return;if(t&&t.closest&&t.closest("button"))sfxClick();});
+function burstConfetti(n){var layer=document.getElementById("confettiLayer");if(!layer)return;var count=n||44;for(var i=0;i<count;i++){var d=document.createElement("div");d.className="confetti-piece";d.style.left=(Math.random()*100)+"%";d.style.background=COLORS[i%COLORS.length];d.style.animationDuration=(1.6+Math.random()*1.4)+"s";d.style.animationDelay=(Math.random()*0.35)+"s";d.style.transform="rotate("+(Math.random()*360)+"deg)";layer.appendChild(d);(function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},3600);})(d);}}
+function fireworksIn(wrap){if(!wrap)return;var rect=wrap.getBoundingClientRect();var cx=rect.width*0.5,cy=rect.height*0.42;var cols=["#C0392B","#B7791F","#17705F","#2F5D8A","#D9A441"];for(var i=0;i<16;i++){var s=document.createElement("span");s.className="spark";var ang=(Math.PI*2*i)/16+Math.random()*0.3;var dist=52+Math.random()*46;s.style.setProperty("--dx",Math.cos(ang)*dist+"px");s.style.setProperty("--dy",Math.sin(ang)*dist+"px");s.style.left=cx+"px";s.style.top=cy+"px";s.style.background=cols[i%cols.length];wrap.appendChild(s);(function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},850);})(s);}}
+function starStr(n){var s="";for(var i=0;i<5;i++)s+=(i<n?"★":"☆");return s;}
+// EDGE-TTS-BEGIN
+var GEC_TOKEN='6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+var EDGE_GEC_VERSION='2-143.0.3650.75';
+var EDGE_VOICE='zh-CN-XiaoxiaoNeural';
+var GEC_SHA_INITIAL=[0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
+var GEC_SHA_STATE=[0xFD9FBEA2,0x91243CE7,0xBE499094,0xCD2E1E0A,0x6C006F49,0x04BD35AB,0xFEB0A7E4,0x03EFFBD2];
+var GEC_SHA_SCHEDULE=[0xEB24BF9E,0x1558691F,0xA0C09EE2,0x0CFA32BA,0xA622EE8C,0xD1DD9491,0xC0DD25A0,0xF9E70AB6,0xF0C31573,0x7058CE4E,0x7188E606,0x00E5AB33,0xD258B060,0x72766564];
+var GEC_SHA_K=[0x428A2F98,0x71374491,0xB5C0FBCF,0xE9B5DBA5,0x3956C25B,0x59F111F1,0x923F82A4,0xAB1C5ED5,0xD807AA98,0x12835B01,0x243185BE,0x550C7DC3,0x72BE5D74,0x80DEB1FE,0x9BDC06A7,0xC19BF174,0xE49B69C1,0xEFBE4786,0x0FC19DC6,0x240CA1CC,0x2DE92C6F,0x4A7484AA,0x5CB0A9DC,0x76F988DA,0x983E5152,0xA831C66D,0xB00327C8,0xBF597FC7,0xC6E00BF3,0xD5A79147,0x06CA6351,0x14292967,0x27B70A85,0x2E1B2138,0x4D2C6DFC,0x53380D13,0x650A7354,0x766A0ABB,0x81C2C92E,0x92722C85,0xA2BFE8A1,0xA81A664B,0xC24B8B70,0xC76C51A3,0xD192E819,0xD6990624,0xF40E3585,0x106AA070,0x19A4C116,0x1E376C08,0x2748774C,0x34B0BCB5,0x391C0CB3,0x4ED8AA4A,0x5B9CCA4F,0x682E6FF3,0x748F82EE,0x78A5636F,0x84C87814,0x8CC70208,0x90BEFFFA,0xA4506CEB,0xBEF9A3F7,0xC67178F2];
+var GEC_SHA_ADJ=0xC9DC06A7;
+var GEC_SHA_BLOCK_K=GEC_SHA_K.slice(); GEC_SHA_BLOCK_K[14]=GEC_SHA_ADJ;
+var GEC_SIGMA0_ADJ=0x059C0B80, GEC_SIGMA1_ADJ=0x000B92C0;
+var GEC_CS64_COEFFS=[[0xE82E91B1,0xB32700D0],[0x44DE24C6,0x88DFF51D],[0x3BEB65BC,0x29514038],[0xC89C5933,0xB328CBDF],[0x8D1EC211,0xD405B4D5],[0x314EF5D5,0x26E55F3C],[0xE92491B1,0x607801C6],[0xF0A5B9D5,0x82B2C1FB],[0x06064CF3,0xFA51A3DA],[0xDA79FA60,0x207CC464],[0xBED20560,0x3C3C74F3],[0x89F9C9F8,0xD2D14B61],[0x35FA38C6,0xBB04A2C1],[0xCB49E3C6,0xC5626167]];
+var GEC_CS64_FACTOR=0x82893933, GEC_CS64_ADJ0=0xF2F90B1A, GEC_CS64_ADJ1=0x0B1A0000;
+function gecU32(x){return x>>>0;}
+function gecRotr(x,n){return ((x>>>n)|(x<<(32-n)))>>>0;}
+function gecS0(x){return (gecRotr(x,7)^gecRotr(x,18)^(x>>>3))>>>0;}
+function gecS1(x){return (gecRotr(x,17)^gecRotr(x,19)^(x>>>10))>>>0;}
+function gecBS0(x){return (gecRotr(x,2)^gecRotr(x,13)^gecRotr(x,22))>>>0;}
+function gecBS1(x){return (gecRotr(x,6)^gecRotr(x,11)^gecRotr(x,25))>>>0;}
+function gecShaRounds(state,words,firstRound,K){
+  var a=state[0],b=state[1],c=state[2],d=state[3],e=state[4],f=state[5],g=state[6],h=state[7];
+  for(var i=firstRound;i<64;i++){
+    var t1=gecU32(h+gecBS1(e)+((e&f)^(~e&g))+K[i]+words[i]);
+    var t2=gecU32(gecBS0(a)+((a&b)^(a&c)^(b&c)));
+    h=g;g=f;f=e;e=gecU32(d+t1);d=c;c=b;b=a;a=gecU32(t1+t2);
+  }
+  return [a,b,c,d,e,f,g,h];
+}
+function gecExpandSchedule(words,firstWord){
+  for(var i=firstWord;i<64;i++){ words[i]=gecU32(gecS1(words[i-2])+words[i-7]+gecS0(words[i-15])+words[i-16]); }
+}
+function gecShaInit(data7){
+  var words=[]; for(var z=0;z<14;z++)words.push(0);
+  words.push(gecU32((data7[0]<<16)|(data7[1]<<8)|data7[2]));
+  words.push(gecU32((data7[3]<<24)|(data7[4]<<16)|(data7[5]<<8)|data7[6]));
+  for(var index=16;index<30;index++){
+    var value=GEC_SHA_SCHEDULE[index-16];
+    if(index-2>=14) value+= (index===16 ? gecU32(gecS1(words[index-2])^GEC_SIGMA1_ADJ) : gecS1(words[index-2]));
+    if(index-7>=14) value+= words[index-7];
+    if(index-15>=14) value+= (index===29 ? gecU32(gecS0(words[index-15])^GEC_SIGMA0_ADJ) : gecS0(words[index-15]));
+    words[index]=gecU32(value);
+  }
+  words[30]=gecU32(gecS1(words[28])+words[23]+gecS0(words[15])+words[14]+GEC_SHA_ADJ-GEC_SHA_K[14]);
+  gecExpandSchedule(words,31);
+  var working=gecShaRounds(GEC_SHA_STATE,words,14,GEC_SHA_BLOCK_K);
+  return GEC_SHA_INITIAL.map(function(v,i){return gecU32(v+working[i]);});
+}
+function gecShaDigest(data){
+  if(data.length<7) throw new Error('gec short');
+  var length=57+data.length;
+  var padZeros=((55-length)%64+64)%64;
+  var padded=new Uint8Array((data.length-7)+1+padZeros+8);
+  padded.set(data.subarray(7),0);
+  var off=data.length-7; padded[off++]=0x80; off+=padZeros;
+  var bitLen=length*8; var hi=Math.floor(bitLen/4294967296), lo=bitLen>>>0;
+  padded[off++]=(hi>>>24)&255; padded[off++]=(hi>>>16)&255; padded[off++]=(hi>>>8)&255; padded[off++]=hi&255;
+  padded[off++]=(lo>>>24)&255; padded[off++]=(lo>>>16)&255; padded[off++]=(lo>>>8)&255; padded[off++]=lo&255;
+  var state=gecShaInit(data.subarray(0,7));
+  for(var offset=0;offset<padded.length;offset+=64){
+    var words=new Array(16);
+    for(var i=0;i<16;i++){ var j=offset+i*4; words[i]=gecU32((padded[j]<<24)|(padded[j+1]<<16)|(padded[j+2]<<8)|padded[j+3]); }
+    gecExpandSchedule(words,16);
+    var working=gecShaRounds(state,words,0,GEC_SHA_K);
+    state=state.map(function(v,idx){return gecU32(v+working[idx]);});
+  }
+  var out=new Uint8Array(32);
+  state.forEach(function(w,i){ out[i*4]=(w>>>24)&255; out[i*4+1]=(w>>>16)&255; out[i*4+2]=(w>>>8)&255; out[i*4+3]=w&255; });
+  return out;
+}
+function gecRol16(v){ v>>>=0; return gecU32((v<<16)|(v>>>16)); }
+function gecWordsLe4Even(data){
+  var rem=((data.length%4)+4)%4; var paddedLen=data.length+((4-rem)%4);
+  var words=[];
+  for(var i=0;i<paddedLen;i+=4){
+    var w=0;
+    for(var k=0;k<4;k++){ var byte=i+k<data.length?data[i+k]:0; w|=byte<<(8*k); }
+    words.push(gecU32(w));
+  }
+  if(words.length%2) words.push(0);
+  return words;
+}
+function gecCs64Digest(data,digest){
+  var keyA=gecU32((digest[0]|(digest[1]<<8)|(digest[2]<<16)|(digest[3]<<24))|1);
+  var keyB=gecU32((digest[4]|(digest[5]<<8)|(digest[6]<<16)|(digest[7]<<24))|1);
+  var factors=[gecU32(Math.imul(keyA,GEC_CS64_FACTOR)),gecU32(Math.imul(keyB,GEC_CS64_FACTOR))];
+  var terms=GEC_CS64_COEFFS.map(function(pair,i){return gecU32(Math.imul(pair[0],factors[i%2]));});
+  var offsets=GEC_CS64_COEFFS.map(function(pair){return pair[1];});
+  var prefixed=new Uint8Array(data.length+1); prefixed.set(data,1);
+  gecWordsLe4Even(prefixed).forEach(function(word,index){
+    var term=gecU32(Math.imul(word, index%2===0?keyA:keyB));
+    var offset=gecU32(Math.imul(gecRol16(word), index%2===0?0xEF0569FB:0xC31713DB));
+    if(index===0){ term=gecU32(term+gecU32(Math.imul(GEC_CS64_ADJ0,factors[0]))); offset=gecU32(offset+GEC_CS64_ADJ1); }
+    terms.push(term); offsets.push(offset);
+  });
+  var swapAcc=0,swapLast=0,state=0,acc=0;
+  for(var index=0;index<terms.length;index+=2){
+    var x=terms[index],y=terms[index+1];
+    var t=gecRol16(gecU32(offsets[index]+x));
+    var q=gecU32(Math.imul(t,0x76F50F34));
+    swapAcc+=gecU32(gecU32(Math.imul(gecRol16(q),0xC3EFEA97))+q);
+    t=gecRol16(gecU32(offsets[index+1]+y));
+    q=gecU32(Math.imul(t,0x1881CE3C));
+    swapLast=gecU32(gecU32(Math.imul(gecRol16(q),0x35BD1EC9))+q);
+    swapAcc=gecU32(swapAcc+swapLast);
+    state=gecU32(gecU32(Math.imul(state,keyA))+x);
+    state=gecU32(Math.imul(gecRol16(state),0xCF98B111));
+    state=gecU32(Math.imul(gecRol16(state),0x87085B9F));
+    state=gecU32(Math.imul(gecRol16(state),0x12CEB96D));
+    state=gecU32(Math.imul(gecRol16(state),0x257E1D83));
+    acc+=state;
+    t=gecU32(gecU32(Math.imul(state,keyB))+y);
+    t=gecU32(Math.imul(gecRol16(t),0xA27416F5));
+    t=gecU32(Math.imul(gecRol16(t),0xD38396FF));
+    state=gecU32(Math.imul(gecRol16(gecU32(Math.imul(gecRol16(t),0x7C932B89))),0xBFA49F69));
+    acc=gecU32(acc+state);
+  }
+  return [gecU32(swapLast^state), gecU32(swapAcc^acc)];
+}
+function gecBytesToHex(bytes){ var s=''; for(var i=0;i<bytes.length;i++){ var h=bytes[i].toString(16); if(h.length<2)h='0'+h; s+=h; } return s.toUpperCase(); }
+function generateSecMsGecV2(unixTs){
+  var ticks=unixTs;
+  ticks+=11644473600;
+  ticks-=ticks%300;
+  ticks*=1e9/100;
+  var str=ticks.toFixed(0)+GEC_TOKEN;
+  var data=new Uint8Array(str.length);
+  for(var i=0;i<str.length;i++) data[i]=str.charCodeAt(i)&0x7f;
+  var digest=gecShaDigest(data);
+  var csWords=gecCs64Digest(data,digest);
+  var csBytes=new Uint8Array(8);
+  csWords.forEach(function(w,i){ csBytes[i*4]=w&255; csBytes[i*4+1]=(w>>>8)&255; csBytes[i*4+2]=(w>>>16)&255; csBytes[i*4+3]=(w>>>24)&255; });
+  return gecBytesToHex(csBytes)+'-'+gecBytesToHex(digest);
+}
+function edgeConnId(){
+  var s='';
+  try{ var b=new Uint8Array(16); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(b) : b.forEach(function(_,i){b[i]=Math.floor(Math.random()*256);}); for(var i=0;i<16;i++){ var h=b[i].toString(16); s+=h.length<2?'0'+h:h; } }
+  catch(e){ for(var j=0;j<32;j++) s+='0123456789abcdef'.charAt(Math.floor(Math.random()*16)); }
+  return s;
+}
+function edgeTimestamp(){
+  var d=new Date(); var wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()];
+  var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()];
+  function p(n){ return (n<10?'0':'')+n; }
+  return wd+' '+mo+' '+p(d.getUTCDate())+' '+d.getUTCFullYear()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds())+' GMT+0000 (Coordinated Universal Time)';
+}
+function edgeEscapeXml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
+function edgeSynthesize(text){
+  return new Promise(function(resolve,reject){
+    var ws;
+    try{
+      var gec=generateSecMsGecV2(Math.floor(Date.now()/1000));
+      var url='wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+GEC_TOKEN+'&Sec-MS-GEC='+gec+'&Sec-MS-GEC-Version='+EDGE_GEC_VERSION+'&ConnectionId='+edgeConnId();
+      ws=new WebSocket(url);
+    }catch(e){ reject(e); return; }
+    if(activeRead.sockets) activeRead.sockets.push(ws);
+    try{ ws.binaryType='arraybuffer'; }catch(e){}
+    var parts=[], done=false, timer=null;
+    function finish(ok,val){ if(done)return; done=true; if(timer)clearTimeout(timer); try{ws.close();}catch(e){} if(ok)resolve(val); else reject(val); }
+    timer=setTimeout(function(){ finish(false,new Error('edge timeout')); },12000);
+    ws.onopen=function(){
+      var ts=edgeTimestamp();
+      try{
+        ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"true","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n');
+        var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='"+EDGE_VOICE+"'><prosody pitch='+0Hz' rate='-10%' volume='+0%'>"+edgeEscapeXml(text)+"</prosody></voice></speak>";
+        ws.send('X-RequestId:'+edgeConnId()+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n'+ssml);
+      }catch(e){ finish(false,e); }
+    };
+    ws.onmessage=function(ev){
+      if(typeof ev.data==='string'){
+        if(ev.data.indexOf('Path:turn.end')>=0){
+          if(parts.length) finish(true,new Blob(parts,{type:'audio/mpeg'}));
+          else finish(false,new Error('edge no audio'));
+        }
+      }else{
+        try{
+          var buf=ev.data; if(!buf||buf.byteLength<2)return;
+          var hl=new DataView(buf).getUint16(0);
+          if(buf.byteLength<=2+hl)return;
+          var hdrBytes=new Uint8Array(buf,2,hl); var hdr='';
+          for(var i=0;i<hdrBytes.length;i++) hdr+=String.fromCharCode(hdrBytes[i]);
+          if(hdr.indexOf('Path:audio')>=0) parts.push(buf.slice(2+hl));
+        }catch(e){}
+      }
+    };
+    ws.onerror=function(){ finish(false,new Error('edge ws error')); };
+    ws.onclose=function(){ if(!done) finish(false,new Error('edge ws closed')); };
+  });
+}
+// EDGE-TTS-END
+var READ_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function readBtnHTML(targetId,key,small){return '<button type="button" class="read-btn'+(small?' read-btn-small':'')+'" onclick="toggleRead(this,\''+targetId+'\',\''+key+'\')" aria-pressed="false">'+READ_SVG+'<span class="read-label">读给我听</span></button>';}
+function readBtnSiblingHTML(key){return '<button type="button" class="read-btn read-btn-small" data-key="'+key+'" onclick="toggleReadSibling(this)" aria-label="读给我听这个选项" aria-pressed="false">'+READ_SVG+'<span class="read-label">读给我听</span></button>';}
+var readerAudio=document.getElementById('readerAudio');
+var readToken=0;
+/* Fast start: only a real Edge browser can reach the Edge (Xiaoxiao) and Google voices.
+   WeChat and every other browser skip straight to Baidu, so there is no timeout wait. */
+var READ_UA=navigator.userAgent||'';
+var IS_EDGE_BROWSER=/Edg(A|iOS)?\//.test(READ_UA);
+var READ_MODES=IS_EDGE_BROWSER?['edge','google','baidu','synth']:['baidu','synth'];
+var activeRead={btn:null,el:null,chunks:[],idx:0,modeIdx:0,token:0,playing:false,sockets:[],objUrl:null};
+/* Session-wide per-chunk cache: once a chunk's audio has been fetched it is kept,
+   so replaying a paragraph (or playing a preloaded next chunk) starts instantly. */
+var ttsCache={};
+function baiduTTSUrl(t){return 'https://fanyi.baidu.com/gettts?lan=zh&per=4&spd=6&source=web&text='+encodeURIComponent(t);}
+function googleTTSUrl(t){return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q='+encodeURIComponent(t);}
+function warmChunk(mode,chunk){
+  if(!chunk||mode==='synth')return;
+  var key=mode+'|'+chunk;
+  if(ttsCache[key])return;
+  var entry={url:null,blob:null,promise:null,audio:null};
+  ttsCache[key]=entry;
+  if(mode==='edge'){
+    var p=edgeSynthesize(chunk); entry.promise=p;
+    p.then(function(blob){entry.blob=blob;entry.url=URL.createObjectURL(blob);},function(){if(ttsCache[key]===entry)delete ttsCache[key];});
+    return;
+  }
+  entry.url=(mode==='google')?googleTTSUrl(chunk):baiduTTSUrl(chunk);
+  try{var a=document.createElement('audio');a.preload='auto';a.src=entry.url;a.load();entry.audio=a;}catch(e){}
+}
+function hideReadToast(){var t=document.getElementById('readToast');if(!t)return;if(showReadToast._t)clearTimeout(showReadToast._t);t.className='';}
+function setReadBtn(btn,playing){if(!btn)return;btn.classList.toggle('playing',playing);btn.setAttribute('aria-pressed',playing?'true':'false');var s=btn.querySelector('.read-label');if(s)s.textContent=playing?'停止朗读':'读给我听';}
+function clearReadUI(){if(activeRead.el)activeRead.el.classList.remove('is-reading');if(activeRead.btn)setReadBtn(activeRead.btn,false);activeRead={btn:null,el:null,chunks:[],idx:0,modeIdx:0,token:readToken,playing:false,sockets:[],objUrl:null};}
+function showReadToast(msg,sticky){var t=document.getElementById('readToast');if(!t)return;t.textContent=msg;t.className='show';if(showReadToast._t)clearTimeout(showReadToast._t);if(!sticky)showReadToast._t=setTimeout(function(){t.className='';},3600);}
+function cleanupObjUrl(){if(activeRead.objUrl){try{URL.revokeObjectURL(activeRead.objUrl);}catch(e){}activeRead.objUrl=null;}}
+function stopReading(){readToken++;hideReadToast();if(activeRead.sockets&&activeRead.sockets.length){activeRead.sockets.forEach(function(ws){try{ws.close();}catch(e){}});}try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}cleanupObjUrl();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}clearReadUI();}
+function cleanReadText(el){if(!el)return '';var t=el.textContent||'';t=t.replace(/读给我听/g,'').replace(/停止朗读/g,'').replace(/[★☆]/g,'').replace(/→/g,'，').replace(/\s+/g,' ');return t.replace(/^\s+|\s+$/g,'');}
+function splitReadChunks(text){var chunks=[];if(!text)return chunks;var parts=text.match(/[^。！？；…]+[。！？；…]*/g)||[text];function lim(){return chunks.length===0?35:120;}var buf='';function pushBuf(){if(buf){chunks.push(buf);buf='';}}for(var i=0;i<parts.length;i++){var s=parts[i];while(s.length>lim()){if(buf){pushBuf();}else{chunks.push(s.slice(0,lim()));s=s.slice(lim());}}if(buf&&buf.length+s.length>lim()){pushBuf();buf=s;}else{buf+=s;}}pushBuf();return chunks;}
+function readFailed(token){if(activeRead.token!==token)return;stopReading();showReadToast('这个浏览器暂时读不出声音，请检查网络后再点一次，或者请爸爸妈妈读给你听。');}
+function advanceReadMode(token){if(activeRead.token!==token||!activeRead.playing)return;cleanupObjUrl();try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}if(activeRead.modeIdx<READ_MODES.length-1){activeRead.modeIdx++;playReadNext();}else{readFailed(token);}}
+function speakReadChunk(chunk,token){try{if(!('speechSynthesis' in window)){readFailed(token);return;}var u=new SpeechSynthesisUtterance(chunk);u.lang='zh-CN';u.rate=0.9;u.onend=function(){if(activeRead.token!==token||!activeRead.playing)return;activeRead.idx++;playReadNext();};u.onerror=function(){if(activeRead.token===token)readFailed(token);};speechSynthesis.speak(u);hideReadToast();}catch(e){readFailed(token);}}
+function playAudioUrl(url,token){try{readerAudio.src=url;var pr=readerAudio.play();if(pr&&pr.catch)pr.catch(function(){if(activeRead.token===token)advanceReadMode(token);});}catch(e){if(activeRead.token===token)advanceReadMode(token);}}
+function playEdgeChunk(chunk,token){
+  warmChunk('edge',chunk);
+  var nextChunk=activeRead.chunks[activeRead.idx+1];
+  if(nextChunk)warmChunk('edge',nextChunk);
+  var entry=ttsCache['edge|'+chunk];
+  if(!entry||!entry.promise){if(activeRead.token===token)advanceReadMode(token);return;}
+  entry.promise.then(function(blob){
+    if(activeRead.token!==token||!activeRead.playing)return;
+    if(!entry.url)entry.url=URL.createObjectURL(blob);
+    playAudioUrl(entry.url,token);
+  },function(){if(activeRead.token===token)advanceReadMode(token);});
+}
+function playReadNext(){
+  if(!activeRead.playing)return;
+  if(activeRead.idx>=activeRead.chunks.length){stopReading();return;}
+  var token=activeRead.token;var chunk=activeRead.chunks[activeRead.idx];
+  var mode=READ_MODES[activeRead.modeIdx];
+  var nextChunk=activeRead.chunks[activeRead.idx+1];
+  if(nextChunk)warmChunk(mode,nextChunk);
+  if(mode==='synth'){speakReadChunk(chunk,token);return;}
+  if(mode==='edge'){playEdgeChunk(chunk,token);return;}
+  warmChunk(mode,chunk);
+  var entry=ttsCache[mode+'|'+chunk];
+  playAudioUrl(entry&&entry.url?entry.url:(mode==='google'?googleTTSUrl(chunk):baiduTTSUrl(chunk)),token);
+}
+function startReading(btn,el){if(!btn||!el)return;var wasActive=(activeRead.btn===btn&&activeRead.playing);stopReading();if(wasActive)return;var text=cleanReadText(el);if(!text)return;activeRead={btn:btn,el:el,chunks:splitReadChunks(text),idx:0,modeIdx:0,token:readToken,playing:true,sockets:[],objUrl:null};el.classList.add('is-reading');setReadBtn(btn,true);showReadToast('正在准备声音，马上就读…',true);warmChunk(READ_MODES[0],activeRead.chunks[0]);if(activeRead.chunks[1])warmChunk(READ_MODES[0],activeRead.chunks[1]);playReadNext();}
+function toggleRead(btn,id,key){startReading(btn,document.getElementById(id));}
+function toggleReadSibling(btn){var row=btn.parentElement;var el=row?row.querySelector('.opt'):null;startReading(btn,el);}
+function readCurrent(btn,id,prefix){if(!cur)return;startReading(btn,document.getElementById(id));}
+function readMapFeedback(btn){if(!cur)return;startReading(btn,document.getElementById('mapFeedback'));}
+function readQuizFeedback(btn,qi){if(!cur)return;startReading(btn,document.getElementById('qfb'+qi));}
+var rewardScore=4;
+function readReward(btn){if(!cur)return;startReading(btn,document.getElementById('rewardTextWrap'));}
+readerAudio.addEventListener('playing',function(){hideReadToast();});
+readerAudio.addEventListener('ended',function(){if(!activeRead.playing)return;if(READ_MODES[activeRead.modeIdx]==='synth')return;cleanupObjUrl();activeRead.idx++;playReadNext();});
+readerAudio.addEventListener('error',function(){if(activeRead.playing&&READ_MODES[activeRead.modeIdx]!=='synth')advanceReadMode(activeRead.token);});
+window.addEventListener('beforeunload',function(){stopReading();});
+</script>
+<script>
+/* shared map drawing */
+var MAP_OUTLINE="M70,58 L122,36 L182,28 L242,34 L294,56 L320,92 L308,126 L324,158 L298,196 L270,232 L226,260 L170,270 L118,254 L80,222 L58,178 L52,118 Z";
+var RIVER_YELLOW="M56,118 C110,98 168,126 226,106 C262,94 292,100 318,88";
+var RIVER_YANGTZE="M62,192 C128,176 196,198 262,184 C286,179 304,182 320,176";
+function mapBaseSVG(){
+ return '<path d="'+MAP_OUTLINE+'" fill="#E9DFC4" stroke="#A98F4F" stroke-width="2.5" stroke-linejoin="round"/>'
+ +'<path d="'+RIVER_YELLOW+'" fill="none" stroke="#2F5D8A" stroke-width="4" stroke-linecap="round" opacity="0.75"/>'
+ +'<path d="'+RIVER_YANGTZE+'" fill="none" stroke="#B7791F" stroke-width="4" stroke-linecap="round" opacity="0.8"/>'
+ +'<text x="86" y="112" font-size="11" fill="#2F5D8A" font-weight="700">黄河</text>'
+ +'<text x="82" y="212" font-size="11" fill="#8a6410" font-weight="700">长江</text>';
+}
+function compareSVG(ancient){
+ var s='<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+mapBaseSVG();
+ if(ancient){
+  s+='<ellipse cx="222" cy="102" rx="86" ry="52" fill="rgba(47,93,138,.30)"/>'
+   +'<ellipse cx="112" cy="212" rx="56" ry="42" fill="rgba(23,112,95,.32)"/>'
+   +'<ellipse cx="262" cy="204" rx="62" ry="44" fill="rgba(192,57,43,.28)"/>'
+   +'<text x="222" y="98" font-size="17" font-weight="900" fill="#1E3D5C" text-anchor="middle">魏</text>'
+   +'<text x="222" y="116" font-size="11" fill="#1E3D5C" text-anchor="middle">曹操 · 都城洛阳</text>'
+   +'<text x="112" y="208" font-size="17" font-weight="900" fill="#0F4A3E" text-anchor="middle">蜀汉</text>'
+   +'<text x="112" y="226" font-size="11" fill="#0F4A3E" text-anchor="middle">刘备 · 都城成都</text>'
+   +'<text x="262" y="200" font-size="17" font-weight="900" fill="#7A2118" text-anchor="middle">吴</text>'
+   +'<text x="262" y="218" font-size="11" fill="#7A2118" text-anchor="middle">孙权 · 都城建业</text>';
+ }else{
+  var cities=[["洛阳",206,118],["许昌",222,132],["成都",104,196],["赤壁",204,182],["南京",292,168],["涿州",258,52]];
+  for(var i=0;i<cities.length;i++){var c=cities[i];s+='<circle cx="'+c[1]+'" cy="'+c[2]+'" r="6" fill="#C0392B" stroke="#fff" stroke-width="2"/><text x="'+c[1]+'" y="'+(c[2]-11)+'" font-size="12" font-weight="700" fill="#223" text-anchor="middle">'+c[0]+'</text>';}
+ }
+ return s+'</svg>';
+}
+function renderCompareMaps(){
+ document.getElementById("layerModern").innerHTML='<span class="layer-label" style="right:10px">今天的中国 · 示意图</span>'+compareSVG(false);
+ document.getElementById("layerAncient").innerHTML='<span class="layer-label" style="left:10px">约1800年前 · 三国示意图</span>'+compareSVG(true);
+}
+/* route map */
+var ROUTE_PTS=[[52,60],[188,48],[310,96],[282,196],[118,232],[54,330],[192,392],[298,486]];
+var ROUTE_LBL=[{dx:16,ty:36,sy:53,a:"start"},{dx:-14,ty:-16,sy:-33,a:"end"},{dx:-14,ty:-4,sy:13,a:"end"},{dx:-14,ty:-4,sy:13,a:"end"},{dx:16,ty:-4,sy:13,a:"start"},{dx:16,ty:-4,sy:13,a:"start"},{dx:-14,ty:-4,sy:13,a:"end"},{dx:-14,ty:-4,sy:13,a:"end"}];
+var ROUTE_PATH="M52,60 C110,32 150,40 188,48 C240,58 290,70 310,96 C330,124 296,168 282,196 C262,238 150,220 118,232 C76,246 48,286 54,330 C60,378 140,376 192,392 C248,408 306,436 298,486 C294,522 234,544 176,546";
+function renderRoute(){
+ var dc=doneCount();
+ var curIdx=dc>=8?7:dc;
+ var s='<path d="'+ROUTE_PATH+'" fill="none" stroke="#C8A961" stroke-width="13" stroke-linecap="round" opacity="0.45"/>'
+  +'<path d="'+ROUTE_PATH+'" fill="none" stroke="#8a6d2f" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.7"/>';
+ for(var i=0;i<CHAPTERS.length;i++){
+  var ch=CHAPTERS[i],pt=ROUTE_PTS[i],st=progress.done[ch.id],lb=ROUTE_LBL[i];
+  var state=st?"done":(i===curIdx?"current":"todo");
+  var flagFill=st?"#17705F":(state==="current"?"#C0392B":"#9AA8A2");
+  s+='<g class="flag-node '+state+'" transform="translate('+pt[0]+','+pt[1]+')" onclick="routeGo('+ch.id+')" role="button" aria-label="第'+ch.id+'关 '+ch.title+'">'
+   +'<circle class="halo" cx="0" cy="0" r="24"/>'
+   +'<line x1="0" y1="10" x2="0" y2="-24" stroke="#6B4F16" stroke-width="3.5" stroke-linecap="round"/>'
+   +'<path d="M0,-24 L22,-17 L0,-10 Z" fill="'+flagFill+'"/>'
+   +'<circle cx="0" cy="10" r="11" fill="'+COLORS[i]+'" stroke="#fff" stroke-width="2.5"/>'
+   +'<text x="0" y="15" font-size="12" font-weight="900" fill="#fff" text-anchor="middle">'+ch.id+'</text>'
+   +'<text class="flag-title" x="'+lb.dx+'" y="'+lb.ty+'" text-anchor="'+lb.a+'">第'+ch.id+'关 · '+ch.title+'</text>'
+   +'<text class="flag-label" x="'+lb.dx+'" y="'+lb.sy+'" text-anchor="'+lb.a+'">'+(st?("★".repeat(st)+" 已通关"):(state==="current"?"在这里 · 点旗出发":"未到达"))+'</text>'
+   +'</g>';
+ }
+ var cp=ROUTE_PTS[curIdx];
+ s+='<g id="cartMarker" transform="translate('+(cp[0]-34)+','+(cp[1]+30)+')">'
+  +'<rect x="-14" y="-12" width="28" height="15" rx="4" fill="#B7791F" stroke="#7A5510" stroke-width="1.5"/>'
+  +'<path d="M-14,-12 L0,-22 L14,-12" fill="#C0392B"/>'
+  +'<circle cx="-8" cy="7" r="5" fill="#5B4632"/><circle cx="9" cy="7" r="5" fill="#5B4632"/>'
+  +'<path d="M14,-6 L24,-10 L24,0 L14,2 Z" fill="#8A6D4F"/>'
+  +'<circle cx="21" cy="-12" r="3" fill="#8A6D4F"/>'
+  +'</g>';
+ s+='<g transform="translate(168,540)"><rect x="-13" y="-6" width="26" height="18" rx="3" fill="#B7791F" stroke="#7A5510" stroke-width="1.5"/><rect x="-13" y="-6" width="26" height="7" rx="3" fill="#8a2f1d"/><rect x="-3" y="-2" width="6" height="8" fill="#FFE9A8"/></g>'
+  +'<text x="168" y="578" font-size="13" font-weight="900" fill="#8a6d2f" text-anchor="middle">终点 · 三分天下宝箱</text>';
+ document.getElementById("routeSvg").innerHTML=s;
+}
+function routeGo(id){sfxDrum();startChapter(id);}
+/* stats + rank */
+function renderStats(checkRank){
+ var dc=doneCount(),stars=totalStars();
+ document.getElementById("statDone").textContent=dc+" / 8";
+ document.getElementById("statStars").textContent=stars;
+ document.getElementById("statCards").textContent=dc+" 张";
+ var pct=Math.round(dc/8*100);
+ document.getElementById("progressBar").style.width=pct+"%";
+ document.getElementById("progressText").textContent=pct+"% · 已完成 "+dc+" 关";
+ document.getElementById("continueBtn").textContent=dc>0?"继续上次的进度（已完成 "+dc+" 关）":"从第1关开始";
+ document.getElementById("finishBanner").className=dc===8?"show":"";
+ var ri=rankIdxFor(stars);
+ document.getElementById("rankName").textContent="主公称号："+RANKS[ri][1];
+ var next=document.getElementById("rankNext");
+ if(ri<RANKS.length-1){next.textContent="再攒 "+(RANKS[ri+1][0]-stars)+" 颗星晋升";}
+ else{next.textContent="最高称号！";}
+ if(dc>0)document.getElementById("saveNote").textContent="已恢复上次进度：完成 "+dc+" 关 · 进度保存在这台手机浏览器里";
+ if(checkRank&&ri>progress.rankIdx){
+   progress.rankIdx=ri;save();
+   document.getElementById("rankNewName").textContent=RANKS[ri][1];
+   document.getElementById("rankNewText").textContent=RANKS[ri][2];
+   document.getElementById("rankModal").className="modal-overlay show";
+   sfxFanfare();buzz([50,50,50,50,120]);burstConfetti(60);
+ }
+}
+function renderCorr(){document.getElementById("corrList").innerHTML=CORR.map(function(c,i){return '<div class="corr-item"><div class="no">'+(i+1)+'</div><p style="margin:0"><b>'+c[0]+'</b> → '+c[1]+'<br><small style="color:var(--muted)">'+c[2]+'</small></p></div>';}).join("");}
+function renderAlbum(justId){
+ document.getElementById("album").innerHTML=CHAPTERS.map(function(ch,i){
+   var got=!!progress.done[ch.id];
+   if(!got)return '<div class="collect locked"><div class="face">?</div><p>未解锁</p><small>闯过第'+ch.id+'关获得</small><div class="quote">神秘英雄，等你来揭晓</div></div>';
+   return '<div class="collect'+(justId===ch.id?' just-earned':'')+'" id="collect'+ch.id+'" onclick="cardTap(event,'+ch.id+')"><div id="cardText'+ch.id+'"><div class="face" style="background:'+COLORS[i]+'">'+ch.hero.charAt(0)+'</div><p>'+ch.hero+'</p><small>'+ch.heroTitle+'</small>'
+   +'<div class="stats"><div class="srow"><span>武力</span><span class="sv">'+starStr(ch.stats[0])+'</span></div><div class="srow"><span>智力</span><span class="sv">'+starStr(ch.stats[1])+'</span></div><div class="srow"><span>统帅</span><span class="sv">'+starStr(ch.stats[2])+'</span></div></div>'
+   +'<div class="quote" id="quote'+ch.id+'">“'+ch.quote+'”</div></div>'
+   +'<div style="margin-top:8px"><button type="button" class="read-btn read-btn-small" onclick="event.stopPropagation();toggleRead(this,\'quote'+ch.id+'\',\'quote'+ch.id+'\')" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="read-label">听他说台词</span></button></div></div>';
+ }).join("");
+}
+function cardTap(ev,id){var card=document.getElementById("collect"+id);if(!card)return;var btn=card.querySelector(".read-btn");if(btn)btn.click();}
+/* game state */
+var cur=null, mapAnswered=false, mapCorrect=false, quizState=[], hintUsed=false, justEarnedId=null;
+function shuffleOpts(opts,ans){var arr=opts.map(function(t,i){return {t:t,ok:i===ans,oi:i};}); for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;} return arr;}
+function setGuide(name,faceText,color,speech){document.getElementById("guideName").textContent=name;var f=document.getElementById("guideFace");f.textContent=faceText;f.style.background=color;document.getElementById("guideSpeech").textContent=speech;}
+function heroGuide(speech){setGuide("向导 · "+cur.hero,cur.hero.charAt(0),COLORS[cur.id-1],speech);}
+function startChapter(id){
+ stopReading();
+ cur=CHAPTERS.filter(function(c){return c.id===id;})[0]; mapAnswered=false; mapCorrect=false; hintUsed=false; quizState=cur.quiz.map(function(){return {answered:false,correct:false};});
+ var area=document.getElementById("playArea"); area.className="card pad open";
+ document.getElementById("playTitle").textContent="第"+cur.id+"关 · "+cur.title;
+ document.getElementById("playSub").textContent="对应"+cur.book+" · 故事发生在"+cur.placeA+"，就是今天的"+cur.placeM;
+ document.getElementById("playStory").textContent=cur.story;
+ document.getElementById("playFact").innerHTML="<b>小知识 · </b>"+cur.fact.replace("冷知识：","");
+ document.getElementById("mapQText").textContent=cur.mapQ;
+ heroGuide(cur.hi);
+ var fb=document.getElementById("mapFeedback"); fb.className="feedback"; fb.textContent="";
+ document.getElementById("mapFeedbackBtn").className="read-btn read-btn-small feedback-read";
+ document.getElementById("rewardBox").className="reward";
+ document.getElementById("finishBtn").disabled=true;
+ var mh=document.getElementById("mapHintBtn"); mh.disabled=false; mh.textContent="求助军师锦囊";
+ renderDetMap();
+ renderQuiz();
+ document.getElementById("playSection").scrollIntoView({behavior:"smooth"});
+}
+function renderDetMap(){
+ var mo=shuffleOpts(cur.mapOpts,cur.mapAns);
+ var s='<svg viewBox="0 0 360 300" role="img" aria-label="地图侦探：在地图上点选城市">'+mapBaseSVG();
+ s+='<ellipse cx="222" cy="102" rx="86" ry="52" fill="rgba(47,93,138,.16)"/><ellipse cx="112" cy="212" rx="56" ry="42" fill="rgba(23,112,95,.16)"/><ellipse cx="262" cy="204" rx="62" ry="44" fill="rgba(192,57,43,.15)"/>';
+ mo.forEach(function(o){
+   var xy=cur.mapXY[o.oi];
+   s+='<g class="det-dot" data-ok="'+(o.ok?1:0)+'" data-oi="'+o.oi+'" transform="translate('+xy[0]+','+xy[1]+')" onclick="answerMapDot(this)" role="button" aria-label="'+o.t+'"><circle class="pulse" cx="0" cy="0" r="17"/><circle class="core" cx="0" cy="0" r="8"/><text x="0" y="-14" text-anchor="middle">'+o.t+'</text></g>';
+ });
+ s+='</svg>';
+ document.getElementById("detWrap").innerHTML=s;
+}
+function answerMapDot(g){
+ if(mapAnswered)return; mapAnswered=true; mapCorrect=g.getAttribute("data-ok")==="1";
+ var wrap=document.getElementById("detWrap");
+ var dots=wrap.querySelectorAll(".det-dot");
+ dots.forEach(function(d){d.classList.add("done");if(d.getAttribute("data-ok")==="1")d.classList.add("right");else if(d===g)d.classList.add("wrongpick");});
+ var fb=document.getElementById("mapFeedback"); fb.className="feedback show "+(mapCorrect?"good":"bad");
+ if(mapCorrect){
+   fb.textContent="找对啦！"+cur.placeA+"就是今天的"+cur.placeM+"，地图侦探成功！";
+   heroGuide(cur.cheer); sfxGood(); buzz([30,40,30]); fireworksIn(wrap);
+ }else{
+   fb.textContent="差一点！正确答案是"+cur.placeM+"。记住它，故事就发生在这里。";
+   heroGuide(cur.comfort); sfxBad(); buzz(120);
+ }
+ document.getElementById("mapFeedbackBtn").className="read-btn read-btn-small feedback-read show";
+ refreshHintButtons();
+ checkFinish();
+}
+function renderQuiz(){
+ document.getElementById("quizBox").innerHTML=cur.quiz.map(function(q,qi){
+   var shuffled=shuffleOpts(q.opts,q.ans);
+   return '<div class="q"><div class="read-row" style="margin-top:0"><p class="qtext" id="qtext'+qi+'">题目 '+(qi+1)+'：'+q.q+'</p>'+readBtnHTML('qtext'+qi,'q'+cur.id+'_'+qi)+'</div><div class="opts">'+shuffled.map(function(o){return '<div class="opt-row"><button class="opt" data-qi="'+qi+'" data-ok="'+(o.ok?1:0)+'" onclick="answerQuiz(this)">'+o.t+'</button>'+readBtnSiblingHTML('qopt'+cur.id+'_'+qi+'_'+o.oi)+'</div>';}).join("")+'</div><div class="hint-row"><button type="button" class="hint-btn" data-hintbtn="'+qi+'" onclick="useHint('+qi+')">求助军师锦囊</button><span>诸葛亮帮你排除一个错误答案</span></div><div class="feedback" id="qfb'+qi+'"></div><button type="button" class="read-btn read-btn-small feedback-read" id="qfbBtn'+qi+'" onclick="toggleRead(this,\'qfb'+qi+'\',\'qfb'+qi+'\')" aria-pressed="false">'+READ_SVG+'<span class="read-label">读给我听</span></button></div>';
+ }).join("");
+ refreshHintButtons();
+}
+function refreshHintButtons(){
+ var btns=document.querySelectorAll("[data-hintbtn]"); btns.forEach(function(b){b.disabled=hintUsed;});
+ var mh=document.getElementById("mapHintBtn"); if(mh){mh.disabled=hintUsed||mapAnswered; if(hintUsed)mh.textContent="锦囊已经用过啦";}
+}
+function useHint(target){
+ if(!cur||hintUsed)return;
+ if(target==="map"&&mapAnswered)return;
+ hintUsed=true; sfxDrum(); buzz(40);
+ if(target==="map"){
+   var dots=document.querySelectorAll("#detWrap .det-dot");
+   for(var i=0;i<dots.length;i++){if(dots[i].getAttribute("data-ok")!=="1"){dots[i].style.opacity="0.3";dots[i].style.pointerEvents="none";break;}}
+ }else{
+   var qi=target;
+   if(quizState[qi].answered){hintUsed=false;refreshHintButtons();return;}
+   var qbox=document.querySelectorAll("#quizBox .q")[qi];
+   var opts=qbox?qbox.querySelectorAll(".opt"):[];
+   for(var j=0;j<opts.length;j++){if(opts[j].getAttribute("data-ok")!=="1"&&!opts[j].disabled){opts[j].classList.add("hinted");opts[j].disabled=true;break;}}
+ }
+ setGuide("军师 · 诸葛亮","诸","#6C4AB0","锦囊打开啦！我帮你排除了一个错误答案。剩下的，靠你自己的聪明才智！");
+ refreshHintButtons();
+}
+function answerQuiz(btn){
+ var qi=parseInt(btn.getAttribute("data-qi"),10); if(quizState[qi].answered)return;
+ quizState[qi].answered=true; quizState[qi].correct=btn.getAttribute("data-ok")==="1";
+ var qbox=btn.closest(".q"); var btns=qbox?qbox.querySelectorAll(".opt"):[]; btns.forEach(function(b){if(b.getAttribute("data-ok")==="1")b.classList.add("correct"); else if(b===btn)b.classList.add("wrong"); b.disabled=true;});
+ var fb=document.getElementById("qfb"+qi); fb.className="feedback show "+(quizState[qi].correct?"good":"bad");
+ fb.textContent=(quizState[qi].correct?"答对了！":"答错了，没关系——")+cur.quiz[qi].why;
+ if(quizState[qi].correct){heroGuide(cur.cheer); sfxGood(); buzz([30,40,30]);}
+ else{heroGuide(cur.comfort); sfxBad(); buzz(120);}
+ var fbb=document.getElementById("qfbBtn"+qi); if(fbb)fbb.className="read-btn read-btn-small feedback-read show";
+ checkFinish();
+}
+function scoreNow(){var s=(mapCorrect?1:0); quizState.forEach(function(q){if(q.correct)s++;}); return s;}
+function checkFinish(){
+ var allQ=quizState.every(function(q){return q.answered;});
+ if(mapAnswered&&allQ){
+   var sc=scoreNow(); var stars=sc===4?3:(sc===3?2:1);
+   var rb=document.getElementById("rewardBox"); rb.className="reward show";
+   document.getElementById("rewardTitle").textContent="集到英雄卡："+cur.hero+" · "+cur.heroTitle;
+   document.getElementById("rewardText").textContent="这一关你答对了 "+sc+" / 4 题。点下面的按钮收下卡片，进度会自动保存。";
+   document.getElementById("rewardStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+   var fb=document.getElementById("finishBtn"); fb.disabled=false; fb.setAttribute("data-stars",stars);
+ }
+}
+document.getElementById("finishBtn").addEventListener("click",function(){
+ stopReading(); if(!cur)return; var stars=parseInt(this.getAttribute("data-stars")||"1",10);
+ var old=progress.done[cur.id]||0; if(stars>old)progress.done[cur.id]=stars; else if(!progress.done[cur.id])progress.done[cur.id]=stars;
+ justEarnedId=cur.id; save();
+ sfxFanfare(); buzz([50,50,50,50,120]); burstConfetti(56);
+ renderRoute(); renderAlbum(justEarnedId); renderStats(true);
+ document.getElementById("album").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("closePlayBtn").addEventListener("click",function(){stopReading();document.getElementById("playArea").className="card pad"; window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("continueBtn").addEventListener("click",function(){
+ var next=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0]||CHAPTERS[0]; startChapter(next.id);
+});
+document.getElementById("resetBtn").addEventListener("click",function(){
+ stopReading(); progress={done:{},rankIdx:0}; save(); renderRoute(); renderAlbum(null); renderStats(false); document.getElementById("playArea").className="card pad";
+ document.getElementById("saveNote").textContent="进度已清空 · 新的进度会自动保存在这台手机的浏览器里";
+});
+document.getElementById("soundBtn").addEventListener("click",function(){
+ SOUND_ON=!SOUND_ON; this.textContent="音效："+(SOUND_ON?"开":"关"); if(SOUND_ON)sfxGood();
+});
+document.getElementById("parentBtn").addEventListener("click",function(){document.getElementById("parentModal").className="modal-overlay show";});
+document.getElementById("parentClose").addEventListener("click",function(){document.getElementById("parentModal").className="modal-overlay";});
+document.getElementById("parentModal").addEventListener("click",function(e){if(e.target===this)this.className="modal-overlay";});
+document.getElementById("rankClose").addEventListener("click",function(){document.getElementById("rankModal").className="modal-overlay";});
+document.getElementById("rankModal").addEventListener("click",function(e){if(e.target===this)this.className="modal-overlay";});
+document.getElementById("mapSlider").addEventListener("input",function(){
+ var v=parseInt(this.value,10); document.getElementById("layerAncient").style.clipPath="inset(0 "+v+"% 0 0)";
+});
+document.getElementById("layerAncient").style.clipPath="inset(0 50% 0 0)";
+renderCorr(); renderCompareMaps(); renderRoute(); renderAlbum(null); renderStats(false);
+</script>
+</body>
+</html>
