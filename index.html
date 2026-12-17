@@ -811,11 +811,54 @@ function fireConfetti(){
 }
 
 /* =========================================================
-   Local Same-Origin MP3 Audio Player (Scheme 3)
-   Plays ./audio/<clipId>.mp3 directly from GitHub Pages repo!
+   Local Same-Origin MP3 Audio Player with Preload & Memory Cache
+   (Instant zero-latency playback on mobile browsers!)
    ========================================================= */
 var readerAudio=document.getElementById('readerAudio');
 var activeClip={btn:null,el:null,clipId:'',playing:false};
+var audioCache={}; // clipId -> blobUrl (or 'audio/xxx.mp3' fallback)
+var preloadingChapters={};
+
+function preloadClip(clipId){
+  if(audioCache[clipId])return;
+  var url='audio/'+clipId+'.mp3';
+  audioCache[clipId]=url; // default fallback immediately
+  if(window.fetch && window.URL && URL.createObjectURL){
+    fetch(url).then(function(r){
+      if(!r.ok)throw new Error('404');
+      return r.blob();
+    }).then(function(blob){
+      audioCache[clipId]=URL.createObjectURL(blob);
+    }).catch(function(){});
+  }
+}
+
+function preloadChapterAudio(ch){
+  if(!ch || preloadingChapters[ch.id])return;
+  preloadingChapters[ch.id]=true;
+  var cid=ch.id;
+  // Prioritize feedback & story clips first so auto-read is instant
+  preloadClip('c'+cid+'_mapok');
+  for(var qi=0;qi<ch.quiz.length;qi++){
+    preloadClip('c'+cid+'_q'+qi+'_ok');
+  }
+  preloadClip('c'+cid+'_story');
+  preloadClip('c'+cid+'_fact');
+  preloadClip('c'+cid+'_mapq');
+  preloadClip('c'+cid+'_card');
+  for(var oi=0;oi<ch.mapOpts.length;oi++){
+    preloadClip('c'+cid+'_mapopt_'+oi);
+  }
+  for(var qi=0;qi<ch.quiz.length;qi++){
+    preloadClip('c'+cid+'_q'+qi);
+    for(var o=0;o<ch.quiz[qi].opts.length;o++){
+      preloadClip('c'+cid+'_q'+qi+'_opt_'+o);
+    }
+  }
+}
+
+// Preload hero intro right away
+preloadClip('hero');
 
 function setReadBtn(btn,playing){
   if(!btn)return;
@@ -836,7 +879,7 @@ function showReadToast(msg){
   showReadToast._t=setTimeout(function(){t.className='';},3600);
 }
 function stopReading(){
-  try{readerAudio.pause();readerAudio.removeAttribute('src');readerAudio.load();}catch(e){}
+  try{readerAudio.pause();readerAudio.currentTime=0;}catch(e){}
   clearReadUI();
 }
 
@@ -848,13 +891,18 @@ function playClip(btn,elId,clipId){
   activeClip={btn:btn,el:el,clipId:clipId,playing:true};
   if(el)el.classList.add('is-reading');
   if(btn)setReadBtn(btn,true);
+  var srcUrl=audioCache[clipId]||('audio/'+clipId+'.mp3');
   try{
-    readerAudio.src='audio/'+clipId+'.mp3';
+    if(readerAudio.src!==srcUrl){
+      readerAudio.src=srcUrl;
+    }else{
+      readerAudio.currentTime=0;
+    }
     var pr=readerAudio.play();
     if(pr&&pr.catch){
       pr.catch(function(){
         stopReading();
-        showReadToast('未找到语音文件 audio/'+clipId+'.mp3，请确认已将 audio 文件夹上传至仓库');
+        showReadToast('未找到语音文件 audio/'+clipId+'.mp3，请确认已上传 audio 文件夹');
       });
     }
   }catch(e){
@@ -865,7 +913,9 @@ function playClip(btn,elId,clipId){
 /* Unlock HTML5 <audio> on direct tap so delayed auto-play after answering works on mobile */
 function unlockAudioElement(){
   try{
-    readerAudio.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    if(!readerAudio.src){
+      readerAudio.src='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    }
     var p=readerAudio.play();
     if(p&&p.catch)p.catch(function(){});
   }catch(e){}
@@ -876,7 +926,7 @@ readerAudio.addEventListener('error',function(){
   if(activeClip.playing){
     var failedId=activeClip.clipId;
     stopReading();
-    showReadToast('请先运行语音包生成脚本，并将 audio/'+failedId+'.mp3 上传到 GitHub 仓库');
+    showReadToast('请确认 audio/'+failedId+'.mp3 已上传到 GitHub 仓库');
   }
 });
 
@@ -1046,6 +1096,7 @@ function startChapter(id){
   }).join("");
 
   renderQuiz();
+  preloadChapterAudio(cur);
   document.getElementById("playSection").scrollIntoView({behavior:"smooth"});
 }
 
@@ -1079,7 +1130,7 @@ function answerMap(btn){
   if(mapCorrect){
     unlockAudioElement();
     var cid=cur.id;
-    setTimeout(function(){playClip(fbBtn,'mapFeedback','c'+cid+'_mapok');},380);
+    setTimeout(function(){playClip(fbBtn,'mapFeedback','c'+cid+'_mapok');},150);
   }
   checkFinish();
 }
@@ -1144,7 +1195,7 @@ function answerQuiz(btn){
   if(ok){
     unlockAudioElement();
     var cid=cur.id;
-    setTimeout(function(){playClip(qfbBtn,'qfb'+qi,'c'+cid+'_q'+qi+'_ok');},380);
+    setTimeout(function(){playClip(qfbBtn,'qfb'+qi,'c'+cid+'_q'+qi+'_ok');},150);
   }
   checkFinish();
 }
