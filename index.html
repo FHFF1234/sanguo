@@ -361,8 +361,8 @@ section{margin-top:20px}
         <h4><span class="n">1</span>故事小站 · 听英雄讲故事</h4>
         <div class="story" id="playStory"></div>
         <div class="read-row">
-          <button type="button" class="read-btn" onclick="playClip(this,'playStory','c'+cur.id+'_story')" aria-pressed="false">🔊 <span class="read-label">读故事给我听</span></button>
-          <button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,'playFact','c'+cur.id+'_fact')" aria-pressed="false">💡 <span class="read-label">读冷知识</span></button>
+          <button type="button" class="read-btn" onclick="playClip(this,'playStory',curStoryClip||('c'+cur.id+'_story'))" aria-pressed="false">🔊 <span class="read-label">读故事给我听</span></button>
+          <button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,'playFact',curFactClip||('c'+cur.id+'_fact'))" aria-pressed="false">💡 <span class="read-label">读冷知识</span></button>
         </div>
         <p class="fact" id="playFact"></p>
         <div class="npc-box">
@@ -619,30 +619,250 @@ var HERO_AVATARS = {
 };
 
 
-/* Multi-stage sub-chapters per book (Demo fully populated for Book 1: 祝融之灵) */
+
+/* Multi-stage sub-chapters for ALL 8 books (3 sub-stages per book = 24 mini-stages) */
 var SUB_STAGES = {
   1: [
     {
-      sid: "1-1", title: "1-1 桃园初遇", loc: "涿郡城外桃花林",
+      sid: "1-1", title: "1-1 桃园初遇", loc: "涿郡桃花林",
       story: "东汉末年，天下不太平。卖草鞋的年轻人刘备，在涿郡遇到了红脸长胡子的关羽，还有嗓门特别大的张飞。三个人特别合得来，就在开满桃花的园子里结拜成兄弟，约定有难同当、互相帮助！",
       fact: "刘备年轻时卖草鞋，关羽卖过枣，张飞卖过猪肉——他们都是普通人，靠本事和义气闯天下。",
-      q: "桃园里结拜的三兄弟是谁？", opts: ["刘备、关羽、张飞", "曹操、孙权、周瑜", "诸葛亮、赵云、黄忠"], ans: 0, why: "刘备是大哥，关羽二弟，张飞三弟。"
+      quiz: [
+        {q:"桃园里结拜的三兄弟是谁？",opts:["刘备、关羽、张飞","曹操、孙权、周瑜","诸葛亮、赵云、黄忠"],ans:0,why:"刘备是大哥，关羽二弟，张飞三弟。"},
+        {q:"刘备认识关羽、张飞之前是做什么的？",opts:["卖草鞋","当皇帝","教书先生"],ans:0,why:"刘备年轻时靠编草鞋、卖草鞋生活，非常接地气。"},
+        {q:"三兄弟结拜时最重要的约定是什么？",opts:["互相帮助、共同努力","谁跑得快谁当大哥","每天一起吃桃子"],ans:0,why:"他们最看重“义气”：有难同当，有福同享。"}
+      ]
     },
     {
       sid: "1-2", title: "1-2 幽州募兵", loc: "幽州城门告示前",
       story: "结拜之后，三兄弟看到幽州城门口贴着招兵告示，黄巾军正在四处捣乱，百姓们苦不堪言。张飞大方地拿出家里的积蓄买马打造兵器，关羽和刘备一起招募了三百多名勇敢的乡亲，组成了自己的第一支队伍！",
       fact: "刘备打造了双股剑，关羽打造了青龙偃月刀，张飞打造了丈八蛇矛，三兄弟的神兵就是这时候来的。",
-      q: "三兄弟组成队伍后，各自准备了什么？", opts: ["战马和专属兵器", "很多金子藏起来", "一艘大帆船"], ans: 0, why: "有了战马和趁手的兵器，三兄弟才能保护老百姓。"
+      quiz: [
+        {q:"三兄弟组成队伍后，各自准备了什么？",opts:["战马和专属兵器","很多金子藏起来","一艘大帆船"],ans:0,why:"有了战马和趁手的兵器，三兄弟才能保护老百姓。"},
+        {q:"是谁大方地拿出家里的积蓄帮大家买马造兵器？",opts:["张飞","董卓","袁绍"],ans:0,why:"张飞为人豪爽，第一个出钱出力支持大哥。"}
+      ]
     },
     {
       sid: "1-3", title: "1-3 初战黄巾军", loc: "大兴山下",
       story: "刘备、关羽、张飞带着三百乡亲在大兴山第一次遇到黄巾军。虽然对方人多，但刘备沉着指挥，关羽挥舞大刀冲在前头，张飞大吼一声吓退了不少敌人，三兄弟配合默契，打赢了人生的第一场胜仗！",
       fact: "这一仗不仅保护了百姓，也让关羽和张飞的威名开始在北方传开。",
-      q: "三兄弟能以少胜多打赢第一仗，主要靠什么？", opts: ["三人配合默契、勇敢指挥", "对方全都睡着了", "下了一场大雪"], ans: 0, why: "团结合作和冷静指挥，是他们最初胜利的秘诀。"
+      quiz: [
+        {q:"三兄弟能以少胜多打赢第一仗，主要靠什么？",opts:["三人配合默契、勇敢指挥","对方全都睡着了","下了一场大雪"],ans:0,why:"团结合作和冷静指挥，是他们最初胜利的秘诀。"},
+        {q:"大兴山之战是三兄弟打赢的第几场仗？",opts:["第一场胜仗","最后一场仗","第十场仗"],ans:0,why:"这是刘备、关羽、张飞共同迎来的开门红！"}
+      ]
+    }
+  ],
+  2: [
+    {
+      sid: "2-1", title: "2-1 董卓进京", loc: "东汉都城洛阳",
+      story: "都城洛阳来了一个凶巴巴的大军阀董卓，他带着西凉铁骑闯进皇宫，欺负小皇帝，还废旧立新，朝廷里的大臣们都敢怒不敢言，百姓们也提心吊胆。",
+      fact: "董卓身材胖大、脾气暴躁，进京后成了当时最有权势但也最让人害怕的军阀。",
+      quiz: [
+        {q:"带兵进洛阳、欺负小皇帝的人是谁？",opts:["董卓","刘备","孙权"],ans:0,why:"大军阀董卓进京后横行霸道，让天下更乱了。"},
+        {q:"董卓进京的时候，洛阳是什么身份？",opts:["东汉的都城","一个小渔村","吴国的首都"],ans:0,why:"东汉的皇帝和百官当时就住在洛阳。"}
+      ]
+    },
+    {
+      sid: "2-2", title: "2-2 三英战吕布", loc: "虎牢关前",
+      story: "各地英雄联合起来讨伐董卓，结果在虎牢关遇到了天下第一猛将吕布！吕布骑着赤兔马、挥舞方天画戟，连赢好几场。关键时刻，刘备、关羽、张飞三兄弟同时冲上去围攻吕布，打得惊天动地，终于逼退了吕布！",
+      fact: "“人中吕布，马中赤兔”，说的是吕布和他的红色宝马赤兔都是当时顶尖的。",
+      quiz: [
+        {q:"吕布最有名的宝马叫什么？",opts:["赤兔马","乌骓马","白龙马"],ans:0,why:"赤兔马日行千里，后来还跟过关羽呢。"},
+        {q:"是哪三兄弟在虎牢关一起迎战吕布的？",opts:["刘备、关羽、张飞","曹操、袁绍、孙坚","诸葛亮、赵云、魏延"],ans:0,why:"经典的“三英战吕布”说的就是刘关张三兄弟。"}
+      ]
+    },
+    {
+      sid: "2-3", title: "2-3 王允连环计", loc: "长安司徒府",
+      story: "董卓和吕布联手太强大了，硬打很难赢。聪明的大臣王允想出妙招“连环计”，巧妙利用董卓和吕布之间的猜忌，让他们自己吵起来闹翻了。最后吕布除掉了董卓，洛阳的危机终于解除！",
+      fact: "面对强大的对手，动脑筋想计策往往比单纯比力气更有效。",
+      quiz: [
+        {q:"王允对付董卓和吕布，靠的是什么？",opts:["巧妙的计策","比武大会","赛跑比赛"],ans:0,why:"王允用智慧化解了危机，智慧就是超能力！"},
+        {q:"王允想出的这个计策叫什么名字？",opts:["连环计","空城计","苦肉计"],ans:0,why:"一环扣一环让对手内部产生矛盾，叫做连环计。"}
+      ]
+    }
+  ],
+  3: [
+    {
+      sid: "3-1", title: "3-1 迎接小皇帝", loc: "许县（许昌）",
+      story: "天下大乱时，小皇帝汉献帝四处流浪，连吃饭都成问题。曹操很有远见，立刻派人把小皇帝接到许昌保护起来，还帮忙盖好了宫殿。从此，曹操号令天下就有了名正言顺的理由！",
+      fact: "曹操把小皇帝迎到许昌，历史上叫做“挟天子以令诸侯”。",
+      quiz: [
+        {q:"“挟天子以令诸侯”说的是谁的做法？",opts:["曹操","张飞","周瑜"],ans:0,why:"曹操迎接汉献帝到许昌，借皇帝的名义号令四方。"},
+        {q:"曹操把小皇帝接到了哪个城市？",opts:["许昌","成都","南京"],ans:0,why:"许昌就是今天河南省的许昌市。"}
+      ]
+    },
+    {
+      sid: "3-2", title: "3-2 唯才是举", loc: "许昌丞相府",
+      story: "曹操打仗很厉害，招揽人才更厉害。他贴出告示：不管你出身富贵还是贫穷，只要有真本事，我都重用你！于是郭嘉、荀彧、张辽等一大批顶尖高手都纷纷来投奔曹操。",
+      fact: "曹操不但是军事家，还是大诗人，写过《龟虽寿》：“老骥伏枥，志在千里”。",
+      quiz: [
+        {q:"曹操的队伍为什么能越来越强大？",opts:["爱惜人才，有本事就用","运气一直特别好","别人都主动认输"],ans:0,why:"不看出身、只看本事，让很多高手都来投奔曹操。"},
+        {q:"曹操除了带兵打仗，还特别擅长什么？",opts:["写诗","做木匠","养蜜蜂"],ans:0,why:"曹操和儿子曹丕、曹植都是历史上有名的大诗人。"}
+      ]
+    },
+    {
+      sid: "3-3", title: "3-3 煮酒论英雄", loc: "许昌后园青梅亭",
+      story: "刘备暂时住在许昌，曹操请他喝酒吃青梅，聊起天下谁才是真正的英雄。曹操突然指着说：“今天天下的英雄，只有你和我！”刘备吓得筷子都掉了，正好打雷，他灵机一动假装是被雷声吓到的，机智地瞒了过去。",
+      fact: "刘备平时种菜装作胸无大志，其实是在默默等待属于自己的机会。",
+      quiz: [
+        {q:"曹操煮酒论英雄时，觉得天下的英雄是谁？",opts:["他和刘备","袁绍和董卓","吕布和张飞"],ans:0,why:"曹操目光毒辣，早已看出刘备是个了不起的人物。"},
+        {q:"刘备掉筷子后，借什么声音掩饰过去了？",opts:["打雷声","鞭炮声","鸟叫声"],ans:0,why:"刘备反应极快，假装怕打雷，让曹操放松了警惕。"}
+      ]
+    }
+  ],
+  4: [
+    {
+      sid: "4-1", title: "4-1 袁绍南下", loc: "黄河渡口黎阳",
+      story: "北方大军阀袁绍兵多粮多，带着十万大军浩浩荡荡来打曹操。曹操这边兵力少、粮食也快吃光了，大家都非常担心。但鬼才军师郭嘉帮曹操冷静分析：袁绍虽然人多，却骄傲又犹豫，我们一定有办法打赢！",
+      fact: "郭嘉是曹操最信任的谋士，帮曹操分析了袁绍的“十败”，坚定了决战信心。",
+      quiz: [
+        {q:"官渡之战中，曹操打败的强大对手是谁？",opts:["袁绍","刘备","孙权"],ans:0,why:"袁绍当时在北方兵力最强，但骄傲不听劝告。"},
+        {q:"哪位军师帮曹操坚定了迎战袁绍的信心？",opts:["郭嘉","诸葛亮","周瑜"],ans:0,why:"郭嘉被称为“鬼才军师”，特别擅长分析对手弱点。"}
+      ]
+    },
+    {
+      sid: "4-2", title: "4-2 夜袭乌巢", loc: "乌巢粮仓",
+      story: "两军僵持不下时，袁绍的谋士许攸偷偷来投奔曹操，带来一个绝密消息：袁绍的大批粮食全都堆在乌巢，而且守卫不多！曹操立刻亲自带五千精兵连夜偷袭乌巢，一把大火烧光了袁绍的粮仓！",
+      fact: "打仗就像下棋，抓住最关键的弱点（粮仓）一击制胜，叫“奇袭”。",
+      quiz: [
+        {q:"曹操扭转战局的关键一招是什么？",opts:["夜袭乌巢，烧掉粮仓","挖了一条大河","请来大象帮忙"],ans:0,why:"烧掉乌巢粮仓，直接让袁绍的大军不战自乱。"},
+        {q:"是谁给曹操提供了乌巢粮仓的情报？",opts:["许攸","张飞","吕布"],ans:0,why:"许攸原本在袁绍手下，因为建议不被采纳而投奔了曹操。"}
+      ]
+    },
+    {
+      sid: "4-3", title: "4-3 官渡决胜", loc: "官渡古战场",
+      story: "乌巢粮仓被烧后，袁绍的大军没饭吃，军心瞬间大乱！曹操抓住机会全线反击，以少胜多大败袁绍。这一仗之后，曹操彻底统一了北方，成为当时实力最强大的诸侯！",
+      fact: "官渡之战是中国历史上著名的“以少胜多”经典战役之一。",
+      quiz: [
+        {q:"官渡之战是中国历史上著名的什么战役？",opts:["以少胜多","双方没打就回家","打了一百年"],ans:0,why:"兵力少的一方靠精准情报和果断行动赢了兵多的一方。"},
+        {q:"赢得官渡之战后，曹操统一了哪里？",opts:["北方","南方","西南"],ans:0,why:"统一北方后，曹操才有了后来南下赤壁的实力。"}
+      ]
+    }
+  ],
+  5: [
+    {
+      sid: "5-1", title: "5-1 两次扑空", loc: "襄阳隆中草庐",
+      story: "刘备缺少出主意的军师，听说隆中住着聪明绝顶的“卧龙”诸葛亮，就带着关羽、张飞去请他。谁知第一次诸葛亮出门远游了；第二次冒着大雪去，诸葛亮又不在家。张飞气得直跺脚，但刘备依然很有耐心。",
+      fact: "诸葛亮当时才27岁，住在草房子里读书种地，外号“卧龙先生”。",
+      quiz: [
+        {q:"诸葛亮隐居时的外号叫什么？",opts:["卧龙","飞虎","神算子"],ans:0,why:"“卧龙”意思是藏在山里的巨龙，一出山就会一飞冲天。"},
+        {q:"刘备前两次去隆中请诸葛亮，结果怎么样？",opts:["都没有见到","一次就见到了","吵了一架"],ans:0,why:"两次都扑空了，但刘备没有放弃。"}
+      ]
+    },
+    {
+      sid: "5-2", title: "5-2 三顾茅庐", loc: "隆中茅庐门前",
+      story: "开春后，刘备第三次来到隆中。正好诸葛亮在午睡，刘备怕吵醒他，就安安静静地站在台阶下面等了很久。诸葛亮醒来后，被刘备这份满满的诚心打动，立刻答应出山辅助刘备！",
+      fact: "成语“三顾茅庐”就是这么来的，比喻真心实意地邀请真正有本事的人才。",
+      quiz: [
+        {q:"刘备一共去了几次才请到诸葛亮？",opts:["三次","一次","十次"],ans:0,why:"成语“三顾茅庐”就是这么来的，比喻真心实意请人才。"},
+        {q:"刘备最终请动诸葛亮，靠的是什么？",opts:["诚心和耐心","送了很多金子","比武赢了他"],ans:0,why:"第三次耐心等他睡醒，特别有诚意。"}
+      ]
+    },
+    {
+      sid: "5-3", title: "5-3 隆中对", loc: "茅庐书房地图前",
+      story: "诸葛亮还没走出家门，就展开地图给刘备讲了一番了不起的规划：曹操在北方太强，东吴孙权稳坐江东，刘备应该先联合东吴，再夺取富饶的益州（四川），以后天下就会形成“三分天下”的局面！",
+      fact: "这就是著名的《隆中对》，后来三国的历史真的完全按照诸葛亮的规划发展了！",
+      quiz: [
+        {q:"诸葛亮在茅庐里为刘备画出的未来蓝图是什么？",opts:["三分天下","马上统一全国","去海边打鱼"],ans:0,why:"《隆中对》精准预言了魏、蜀、吴三足鼎立的未来。"},
+        {q:"诸葛亮建议刘备去哪个富饶的地方建立根据地？",opts:["益州（今四川）","沙漠里","草原上"],ans:0,why:"四川盆地易守难攻、粮食充足，非常适合建国。"}
+      ]
+    }
+  ],
+  6: [
+    {
+      sid: "6-1", title: "6-1 舌战群儒", loc: "东吴柴桑议事厅",
+      story: "曹操统一北方后，带着大军南下准备攻打东吴和刘备。东吴的大臣们吓得分成两派，有的想投降，有的想抵抗。诸葛亮独自来到东吴，用精彩绝伦的口才说服了孙权和周瑜，促成了孙刘联军！",
+      fact: "弱小的两家只有团结合作，才能对抗当时最强大的曹操大军。",
+      quiz: [
+        {q:"赤壁之战里，哪两家联手抵抗曹操？",opts:["孙权和刘备","袁绍和董卓","曹操和吕布"],ans:0,why:"弱小的两家团结起来，才能打赢强大的对手。"},
+        {q:"是谁独自去东吴劝说孙权联合抗曹的？",opts:["诸葛亮","张飞","吕布"],ans:0,why:"诸葛亮靠出色的口才和分析能力促成了联盟。"}
+      ]
+    },
+    {
+      sid: "6-2", title: "6-2 草船借箭", loc: "长江大雾江面",
+      story: "大战前，联军急需十万支箭。诸葛亮算准了江上会起大雾，就让人在二十条小船上扎满草人，趁着大雾天敲着战鼓划向曹军水寨。曹操看不清虚实不敢出战，只管命令士兵放箭，结果十万支箭全都插进了草人身上！",
+      fact: "诸葛亮不仅懂兵法，还特别懂天气变化和曹操多疑的性格。",
+      quiz: [
+        {q:"诸葛亮靠什么天气条件成功完成了草船借箭？",opts:["大雾天气","大晴天","下冰雹"],ans:0,why:"大雾让曹军看不清船上是草人，只好拼命放箭。"},
+        {q:"小船上扎了什么东西来接住曹军的箭？",opts:["草人","铁盾牌","木板"],ans:0,why:"稻草人既轻便又容易把箭稳稳插住带回来。"}
+      ]
+    },
+    {
+      sid: "6-3", title: "6-3 火烧赤壁", loc: "赤壁古战场",
+      story: "吴国大都督周瑜发现曹军北方人不习惯坐船，还用铁索把战船连在了一起。于是联军用计假装投降，趁着夜里刮起东南风，放满载柴火的火船冲进曹军船队，大火借风势把曹军烧退了！",
+      fact: "这一仗以少胜多，直接奠定了后来“三国鼎立”的局面。",
+      quiz: [
+        {q:"周瑜和诸葛亮打赢曹操用的主要战术是什么？",opts:["火攻","挖地道","断水源"],ans:0,why:"战船连在一起逃不掉，加上东南风，火攻威力最大。"},
+        {q:"赤壁之战后，天下的局势变成了什么样？",opts:["慢慢分成魏、蜀、吴三份","马上完全统一","曹操当了皇帝"],ans:0,why:"这一仗奠定了后来“三国鼎立”的基础。"}
+      ]
+    }
+  ],
+  7: [
+    {
+      sid: "7-1", title: "7-1 单骑救主", loc: "长坂坡古道",
+      story: "早些年撤退时，刘备的家人走散在了乱军之中。大将赵云赵子龙毫不犹豫，单枪匹马冲进曹军重围里七进七出，把小主人刘禅紧紧抱在怀里，一路杀出重围平安带回！",
+      fact: "赵云有勇有谋，一辈子几乎没打过败仗，人称“常胜将军”。",
+      quiz: [
+        {q:"在乱军中勇敢救出小主人刘禅的将军是谁？",opts:["赵云","吕布","袁绍"],ans:0,why:"赵云有勇有谋，一辈子几乎没打过败仗，人称“常胜将军”。"},
+        {q:"赵云的专属兵器是什么？",opts:["龙胆亮银枪","方天画戟","双股剑"],ans:0,why:"赵云手持亮银枪，骑照夜玉狮子，威风凛凛。"}
+      ]
+    },
+    {
+      sid: "7-2", title: "7-2 进军益州", loc: "蜀道与成都平原",
+      story: "赤壁之战后，刘备按照《隆中对》的计划向西发展，带着诸葛亮、赵云等大将走进了山路崎岖的益州（今天的四川）。这里虽然路难走，但里面却藏着肥沃广阔的成都平原！",
+      fact: "成都平原自古水旱从人、粮食充足，被人们赞美为“天府之国”。",
+      quiz: [
+        {q:"四川为什么被称为“天府之国”？",opts:["土地肥沃、粮食多、生活富足","天上会掉馅饼","山特别高"],ans:0,why:"成都平原土壤肥沃、灌溉方便，是非常富饶的地方。"},
+        {q:"刘备西进夺取的益州，大致是今天的哪个省？",opts:["四川省","河北省","江苏省"],ans:0,why:"古称益州、巴蜀，主要就是今天的四川和重庆一带。"}
+      ]
+    },
+    {
+      sid: "7-3", title: "7-3 成都立国", loc: "成都皇宫",
+      story: "经过一番努力，刘备终于在成都站稳脚跟，得到了百姓的拥护，正式建立了蜀汉政权。从当年卖草鞋的年轻人到一方国君，桃园三兄弟的梦想终于迈出了最坚实的一步！",
+      fact: "蜀汉以成都为都城，延续了四十多年，留下了无数动人的英雄故事。",
+      quiz: [
+        {q:"刘备建立蜀汉后的都城在哪里？",opts:["成都","洛阳","建业"],ans:0,why:"成都就是今天四川省的省会，历史非常悠久。"},
+        {q:"刘备建立的国家在历史上叫什么？",opts:["蜀汉","东吴","北魏"],ans:0,why:"刘备认为自己是汉室后人，所以定国号为汉，史称蜀汉。"}
+      ]
+    }
+  ],
+  8: [
+    {
+      sid: "8-1", title: "8-1 三国鼎立", loc: "魏·蜀汉·吴疆界",
+      story: "公元220年以后，魏国在北方、蜀汉在西南、东吴在东南（都城建业，今江苏南京），天下正式分成三个国家，就像大鼎的三条腿一样稳稳站立，这就是“三国鼎立”！",
+      fact: "从桃园结义到三国鼎立，大约经过了40年——比爸爸妈妈的年龄还要长一点呢！",
+      quiz: [
+        {q:"“三国鼎立”指的是哪三个国家？",opts:["魏、蜀汉、吴","秦、汉、唐","宋、元、明"],ans:0,why:"魏在北，蜀汉在西南，吴在东南，像大鼎的三条腿一样稳。"},
+        {q:"吴国的都城建业，就是今天的哪个城市？",opts:["南京","杭州","苏州"],ans:0,why:"南京被称为“六朝古都”，三国时吴国就定都这里。"}
+      ]
+    },
+    {
+      sid: "8-2", title: "8-2 智斗司马懿", loc: "五丈原与西城",
+      story: "蜀汉丞相诸葛亮为了完成刘备的愿望，多次带兵北伐，遇到了最难缠的对手——魏国统帅司马懿。司马懿特别能沉住气，不轻易中计；诸葛亮则用“空城计”等妙计化解危机，两人斗智斗勇非常精彩！",
+      fact: "沉住气、比耐心，是司马懿在三国后期能笑到最后的重要本领。",
+      quiz: [
+        {q:"三国后期，与诸葛亮多次斗智斗勇的魏国统帅是谁？",opts:["司马懿","董卓","袁绍"],ans:0,why:"司马懿非常沉着冷静，是诸葛亮最敬重的对手。"},
+        {q:"诸葛亮在危急关头打开城门弹琴吓退司马懿的故事叫什么？",opts:["空城计","苦肉计","连环计"],ans:0,why:"空城计展现了诸葛亮超强的心理素质和镇定勇气。"}
+      ]
+    },
+    {
+      sid: "8-3", title: "8-3 鞠躬尽瘁", loc: "五丈原军营",
+      story: "诸葛亮为了国家大事每天早起晚睡、亲力亲为，写下感人至深的《出师表》，一直忙碌到生命最后一刻，累倒在了军营里。三国的故事虽然落幕，但英雄们的智慧与精神一直流传到今天！",
+      fact: "“鞠躬尽瘁，死而后已”现在用来夸奖特别尽职尽责的人。",
+      quiz: [
+        {q:"形容诸葛亮尽心尽力操劳一辈子的成语是什么？",opts:["鞠躬尽瘁","三顾茅庐","火烧赤壁"],ans:0,why:"“鞠躬尽瘁，死而后已”现在用来夸奖特别尽职尽责的人。"},
+        {q:"诸葛亮北伐前写下的著名文章叫什么？",opts:["《出师表》","《龟虽寿》","《桃花源记》"],ans:0,why:"《出师表》充满了对国家的忠诚与责任感。"}
+      ]
     }
   ]
 };
+
 var selectedSubIdx = {};
+var curStoryClip = "";
+var curFactClip = "";
+var curSubIdx = 0;
+var curQuiz = [];
+var curQuizPrefix = "";
 function selectSubStage(bookId, idx){
   playTone('click');
   selectedSubIdx[bookId] = idx;
@@ -651,18 +871,14 @@ function selectSubStage(bookId, idx){
 function startSubStage(bookId, idx){
   var list = SUB_STAGES[bookId];
   if(!list || !list[idx]){ startChapter(bookId); return; }
+  selectedSubIdx[bookId] = idx;
+  curSubIdx = idx;
   var st = list[idx];
-  startChapter(bookId);
-  // Override displayed title, story, fact, and first quiz question with the selected sub-chapter!
-  document.getElementById("playTitle").textContent = "第" + bookId + "册 · " + st.title;
-  document.getElementById("playSub").textContent = "地点：" + st.loc + "（点击下方继续闯关）";
-  document.getElementById("playStory").innerHTML = addPinyinHTML(st.story);
-  document.getElementById("playFact").innerHTML = "<b>💡 历史小锦囊：</b>" + addPinyinHTML(st.fact);
+  startChapter(bookId, idx);
 }
-
 var KEY="sanguo_adventure_v2";
-var progress={done:{}};
-try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress={done:{}};}}catch(e){progress={done:{}}}
+var progress={done:{},subDone:{}};
+try{var saved=localStorage.getItem(KEY); if(saved){progress=JSON.parse(saved)||{done:{}}; if(!progress.done)progress.done={}; if(!progress.subDone)progress.subDone={};}}catch(e){progress={done:{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(progress));}catch(e){}}
 
 /* Map Era & Zoom State */
@@ -793,8 +1009,9 @@ function renderWorldMap(){
       var subHtml='<div class="substage-wrap">'+
         '<div class="substage-title"><span>📜 本册章节小关卡（点击切换）</span><span>共 '+subs.length+' 小关</span></div>'+
         '<div class="substage-row">'+subs.map(function(s,idx){
-          return '<button type="button" class="sub-btn'+(idx===sIdx?' active':'')+'" onclick="selectSubStage('+selCh.id+','+idx+')">'+
-            '<b>'+s.title+'</b><small>📍 '+s.loc+'</small>'+
+          var sDone=progress.subDone[selCh.id+'-'+idx];
+          return '<button type="button" class="sub-btn'+(idx===sIdx?' active':'')+(sDone?' done':'')+'" onclick="selectSubStage('+selCh.id+','+idx+')">'+
+            '<b>'+(sDone?'✅ ':'')+s.title+'</b><small>📍 '+s.loc+(sDone?' · '+('★★★'.slice(0,sDone)):'')+'</small>'+
           '</button>';
         }).join('')+'</div>'+
       '</div>'+
@@ -913,8 +1130,15 @@ function preloadChapterAudio(ch){
   for(var qi=0;qi<ch.quiz.length;qi++){
     preloadClip('c'+cid+'_q'+qi+'_ok');
   }
-  preloadClip('c'+cid+'_story');
-  preloadClip('c'+cid+'_fact');
+  preloadClip(curStoryClip||('c'+cid+'_story'));
+  preloadClip(curFactClip||('c'+cid+'_fact'));
+  for(var qi=0;qi<curQuiz.length;qi++){
+    preloadClip(curQuizPrefix+'q'+qi);
+    preloadClip(curQuizPrefix+'q'+qi+'_ok');
+    for(var o=0;o<curQuiz[qi].opts.length;o++){
+      preloadClip(curQuizPrefix+'q'+qi+'_opt_'+o);
+    }
+  }
   preloadClip('c'+cid+'_mapq');
   preloadClip('c'+cid+'_card');
   for(var oi=0;oi<ch.mapOpts.length;oi++){
@@ -1130,20 +1354,44 @@ function addPinyinHTML(text){
   return out;
 }
 
-function startChapter(id){
+function startChapter(id, subIdx){
   playTone('click');
   stopReading();
   selectedCityId=id;
   renderWorldMap();
   cur=CHAPTERS.filter(function(c){return c.id===id;})[0];
+  var subList=SUB_STAGES[id];
+  var hasSub=(subList && subList.length>0);
+  if(typeof subIdx==='number'){ curSubIdx=subIdx; }
+  else if(hasSub){
+    // Default to first uncompleted sub-stage in this book
+    curSubIdx=selectedSubIdx[id]||0;
+  }else{
+    curSubIdx=-1;
+  }
+  var st=hasSub?subList[curSubIdx]:null;
+  curQuiz=st?st.quiz:cur.quiz;
+  curQuizPrefix=st?("c"+cur.id+"_s"+curSubIdx+"_"):("c"+cur.id+"_");
+
   mapAnswered=false; mapCorrect=false; lifelineUsed=false;
-  quizState=cur.quiz.map(function(){return {answered:false,correct:false};});
+  quizState=curQuiz.map(function(){return {answered:false,correct:false};});
 
   var area=document.getElementById("playArea"); area.className="card pad open";
-  document.getElementById("playTitle").textContent="第"+cur.id+"关 · "+cur.title;
-  document.getElementById("playSub").textContent=cur.book+" · 古地名【"+cur.placeA+"】➔ 今【"+cur.placeM+"】";
-  document.getElementById("playStory").innerHTML=addPinyinHTML(cur.story);
-  document.getElementById("playFact").innerHTML="<b>💡 历史小锦囊：</b>"+addPinyinHTML(cur.fact);
+  if(st){
+    document.getElementById("playTitle").textContent=cur.book+" · "+st.title;
+    document.getElementById("playSub").textContent="📍 "+st.loc+" ｜ 古【"+cur.placeA+"】➔ 今【"+cur.placeM+"】";
+    curStoryClip="c"+cur.id+"_s"+curSubIdx+"_story";
+    curFactClip="c"+cur.id+"_s"+curSubIdx+"_fact";
+    document.getElementById("playStory").innerHTML=addPinyinHTML(st.story);
+    document.getElementById("playFact").innerHTML="<b>💡 历史小锦囊：</b>"+addPinyinHTML(st.fact);
+  }else{
+    document.getElementById("playTitle").textContent="第"+cur.id+"关 · "+cur.title;
+    document.getElementById("playSub").textContent=cur.book+" · 古地名【"+cur.placeA+"】➔ 今【"+cur.placeM+"】";
+    curStoryClip="c"+cur.id+"_story";
+    curFactClip="c"+cur.id+"_fact";
+    document.getElementById("playStory").innerHTML=addPinyinHTML(cur.story);
+    document.getElementById("playFact").innerHTML="<b>💡 历史小锦囊：</b>"+addPinyinHTML(cur.fact);
+  }
 
   var idx=CHAPTERS.indexOf(cur);
   var av=document.getElementById("npcAvatar");
@@ -1207,19 +1455,19 @@ function answerMap(btn){
 }
 
 function renderQuiz(){
-  document.getElementById("quizBox").innerHTML=cur.quiz.map(function(q,qi){
+  document.getElementById("quizBox").innerHTML=curQuiz.map(function(q,qi){
     var shuffled=shuffleOpts(q.opts,q.ans);
     return '<div class="q" id="qBlock'+qi+'">'+
       '<div class="read-row" style="margin-top:0;justify-content:space-between">'+
         '<p class="qtext" id="qtext'+qi+'">第'+(qi+1)+'题：'+q.q+'</p>'+
-        '<button type="button" class="read-btn" onclick="playClip(this,\'qtext'+qi+'\',\'c'+cur.id+'_q'+qi+'\')">🔊 <span class="read-label">读给我听</span></button>'+
+        '<button type="button" class="read-btn" onclick="playClip(this,\'qtext'+qi+'\',\''+curQuizPrefix+'q'+qi+'\')">🔊 <span class="read-label">读给我听</span></button>'+
       '</div>'+
       '<div class="opts">'+shuffled.map(function(o){
         return '<div class="opt-row"><button class="opt" data-qi="'+qi+'" data-ok="'+(o.ok?1:0)+'" onclick="answerQuiz(this)">'+o.t+'</button>'+
-          '<button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,null,\'c'+cur.id+'_q'+qi+'_opt_'+o.oi+'\')">🔊 <span class="read-label">读给我听</span></button></div>';
+          '<button type="button" class="read-btn read-btn-ghost" onclick="playClip(this,null,\''+curQuizPrefix+'q'+qi+'_opt_'+o.oi+'\')">🔊 <span class="read-label">读给我听</span></button></div>';
       }).join("")+'</div>'+
       '<div class="feedback" id="qfb'+qi+'"></div>'+
-      '<button type="button" class="read-btn read-btn-ghost" id="qfbBtn'+qi+'" style="display:none;margin-top:6px" onclick="playClip(this,\'qfb'+qi+'\',\'c'+cur.id+'_q'+qi+'_ok\')">🔊 <span class="read-label">读点评</span></button>'+
+      '<button type="button" class="read-btn read-btn-ghost" id="qfbBtn'+qi+'" style="display:none;margin-top:6px" onclick="playClip(this,\'qfb'+qi+'\',\''+curQuizPrefix+'q'+qi+'_ok\')">🔊 <span class="read-label">读点评</span></button>'+
     '</div>';
   }).join("");
 }
@@ -1260,13 +1508,13 @@ function answerQuiz(btn){
 
   var fb=document.getElementById("qfb"+qi);
   fb.className="feedback show "+(ok?"good":"bad");
-  fb.innerHTML=(ok?"🎉 <b>答对啦！</b>":"💪 <b>差一点！</b>")+addPinyinHTML(cur.quiz[qi].why);
+  fb.innerHTML=(ok?"🎉 <b>答对啦！</b>":"💪 <b>差一点！</b>")+addPinyinHTML(curQuiz[qi].why);
   var qfbBtn=document.getElementById("qfbBtn"+qi);
   qfbBtn.style.display="inline-flex";
   if(ok){
     unlockAudioElement();
-    var cid=cur.id;
-    setTimeout(function(){playClip(qfbBtn,'qfb'+qi,'c'+cid+'_q'+qi+'_ok');},150);
+    var pfx=curQuizPrefix;
+    setTimeout(function(){playClip(qfbBtn,'qfb'+qi,pfx+'q'+qi+'_ok');},150);
   }
   checkFinish();
 }
@@ -1274,16 +1522,20 @@ function answerQuiz(btn){
 function checkFinish(){
   var allQ=quizState.every(function(q){return q.answered;});
   if(mapAnswered&&allQ){
+    var totalQ=1+curQuiz.length;
     var sc=(mapCorrect?1:0)+quizState.filter(function(q){return q.correct;}).length;
-    var stars=sc===4?3:(sc===3?2:1);
+    var stars=sc===totalQ?3:(sc>=totalQ-1?2:1);
     playTone('win');
     fireConfetti();
     var rb=document.getElementById("rewardBox"); rb.className="reward show";
-    document.getElementById("rewardTitle").textContent="🎊 解锁英雄卡：【"+cur.hero+"】";
-    document.getElementById("rewardText").textContent="本关答对 "+sc+" / 4 题！"+cur.hero+"已加入你的武将图鉴！";
+    var subList=SUB_STAGES[cur.id];
+    var subTitle=(subList&&curSubIdx>=0)?subList[curSubIdx].title:cur.title;
+    document.getElementById("rewardTitle").textContent="🎊 通关【"+subTitle+"】！";
+    document.getElementById("rewardText").textContent="本小关答对 "+sc+" / "+totalQ+" 题！获得 "+stars+" 颗星星！";
     document.getElementById("rewardStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
     var fb=document.getElementById("finishBtn");
     fb.disabled=false; fb.setAttribute("data-stars",stars);
+    fb.textContent=(subList&&curSubIdx<subList.length-1)?("完成本小关，解锁下一章 ▶"):("收下【"+cur.hero+"】卡并占领城池 🚩");
   }
 }
 
@@ -1292,8 +1544,28 @@ document.getElementById("finishBtn").addEventListener("click",function(){
   var oldStars=totalStars();
   var oldRank=getRankInfo(oldStars).title;
   var stars=parseInt(this.getAttribute("data-stars")||"1",10);
-  var prev=progress.done[cur.id]||0;
-  if(stars>prev)progress.done[cur.id]=stars;
+  var subList=SUB_STAGES[cur.id];
+  if(subList && curSubIdx>=0){
+    var skey=cur.id+"-"+curSubIdx;
+    var sprev=progress.subDone[skey]||0;
+    if(stars>sprev)progress.subDone[skey]=stars;
+    // Check if ALL sub-stages in this book are now cleared
+    var allSubsDone=true, minStars=3;
+    for(var si=0;si<subList.length;si++){
+      var stVal=progress.subDone[cur.id+"-"+si]||0;
+      if(!stVal){ allSubsDone=false; break; }
+      if(stVal<minStars)minStars=stVal;
+    }
+    if(allSubsDone){
+      var prev=progress.done[cur.id]||0;
+      if(minStars>prev)progress.done[cur.id]=minStars;
+    }else if(curSubIdx<subList.length-1){
+      selectedSubIdx[cur.id]=curSubIdx+1;
+    }
+  }else{
+    var prev=progress.done[cur.id]||0;
+    if(stars>prev)progress.done[cur.id]=stars;
+  }
   save();
 
   var nextCh=CHAPTERS.filter(function(c){return !progress.done[c.id];})[0];
@@ -1324,7 +1596,7 @@ document.getElementById("continueBtn").addEventListener("click",function(){
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
   playTone('bad'); stopReading();
-  progress={done:{}}; save(); selectedCityId=1; renderAll();
+  progress={done:{},subDone:{}}; selectedSubIdx={}; save(); selectedCityId=1; renderAll();
   document.getElementById("playArea").className="card pad";
   closeParentModal();
   showReadToast("进度已清空，重新开始探险吧！");
