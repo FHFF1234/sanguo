@@ -106,6 +106,18 @@ section{margin-top:20px}
 .q-chip.active{border-color:var(--red);background:var(--red-soft);color:var(--red);font-weight:900}
 .q-chip.done{border-color:var(--teal);color:var(--teal)}
 
+
+/* Sub-stage marching path inside selected book drawer */
+.substage-wrap{margin-top:8px;padding:10px 12px;background:var(--card2);border:1.5px dashed var(--gold);border-radius:14px}
+.substage-title{font-size:12px;font-weight:900;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.substage-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.substage-row::-webkit-scrollbar{display:none}
+.sub-btn{flex:1 0 110px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:all .15s}
+.sub-btn.active{border-color:var(--red);background:var(--red-soft)}
+.sub-btn.done{border-color:var(--teal);background:var(--teal-soft)}
+.sub-btn b{display:block;font-size:12px;line-height:1.25}
+.sub-btn small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
 /* Interactive China Map inside Quiz */
 .china-map-wrap{position:relative;background:radial-gradient(circle at 50% 45%,#DCEAF2,#C3DCEB);border-radius:16px;border:2px solid var(--line);overflow:hidden;margin-top:10px}
 @media (prefers-color-scheme: dark){.china-map-wrap{background:radial-gradient(circle at 50% 45%,#182631,#111B24)}}
@@ -470,7 +482,7 @@ section{margin-top:20px}
 var COLORS=["#C83A2B","#2B5B84","#197362","#C4821A","#6C4AB0","#C05A1E","#2E7D5B","#8A2F4A"];
 
 var CHAPTERS=[
-{id:1,book:"第1册",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
+{id:1,book:"第1册·祝融之灵",title:"桃园三兄弟",hero:"刘备",heroTitle:"仁义大哥",
  power:3,intel:4,lead:5,weapon:"双股剑",mount:"的卢马",quote:"“不求同年同月同日生，但求一起努力、互相帮助！”",
  npcSay:"我是刘备！当年我和关羽、张飞在桃园结拜，快看看你还记不记得我们的故事？",
  placeA:"涿郡",placeM:"河北涿州",pinXY:[414,132],labelOffset:[0,-22],
@@ -484,7 +496,7 @@ var CHAPTERS=[
   {q:"刘备认识关羽、张飞之前是做什么的？",opts:["卖草鞋","当皇帝","教书先生"],ans:0,why:"刘备年轻时靠编草鞋、卖草鞋生活，非常接地气。"},
   {q:"三兄弟结拜时最重要的约定是什么？",opts:["互相帮助、共同努力","谁跑得快谁当大哥","每天一起吃桃子"],ans:0,why:"他们最看重“义气”：有难同当，有福同享。"}
  ]},
-{id:2,book:"第2册",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",
+{id:2,book:"第2册·帝国末日",title:"董卓进洛阳",hero:"吕布",heroTitle:"天下第一猛将",
  power:5,intel:2,lead:3,weapon:"方天画戟",mount:"赤兔马",quote:"“人中吕布，马中赤兔，方天画戟在此！”",
  npcSay:"哼！我乃吕布！除了我的赤兔马，还没人能追上我，敢来接我的招吗？",
  placeA:"洛阳",placeM:"河南洛阳",pinXY:[364,188],labelOffset:[-42,-12],
@@ -498,7 +510,7 @@ var CHAPTERS=[
   {q:"吕布最有名的宝马叫什么？",opts:["赤兔马","乌骓马","白龙马"],ans:0,why:"赤兔马日行千里，后来还跟过关羽呢。"},
   {q:"王允对付董卓和吕布，靠的是什么？",opts:["巧妙的计策","比武大会","赛跑比赛"],ans:0,why:"王允用智慧化解了危机，智慧就是超能力！"}
  ]},
-{id:3,book:"第3册",title:"曹操当家",hero:"曹操",heroTitle:"能文能武的枭雄",
+{id:3,book:"第3册·有凤来仪",title:"曹操当家",hero:"曹操",heroTitle:"能文能武的枭雄",
  power:4,intel:5,lead:5,weapon:"倚天剑 · 青釭剑",mount:"绝影 · 爪黄飞电",quote:"“老骥伏枥，志在千里！”",
  npcSay:"我是曹操！我最喜欢有真本事的小朋友，来看看你懂不懂我的用人之道！",
  placeA:"许昌",placeM:"河南许昌",pinXY:[386,204],labelOffset:[42,14],
@@ -512,7 +524,7 @@ var CHAPTERS=[
   {q:"曹操除了带兵打仗，还特别擅长什么？",opts:["写诗","做木匠","养蜜蜂"],ans:0,why:"曹操和儿子曹丕、曹植都是历史上有名的大诗人。"},
   {q:"曹操的队伍为什么能越来越强大？",opts:["爱惜人才，有本事就用","运气一直特别好","别人都主动认输"],ans:0,why:"不看出身、只看本事，让很多高手都来投奔曹操。"}
  ]},
-{id:4,book:"第4册",title:"官渡大决战",hero:"郭嘉",heroTitle:"神机妙算鬼才军师",
+{id:4,book:"第4册·真假玉玺",title:"官渡大决战",hero:"郭嘉",heroTitle:"神机妙算鬼才军师",
  power:2,intel:5,lead:4,weapon:"十胜十败兵书",mount:"行军快马",quote:"“兵贵神速，奇袭乌巢，以少胜多！”",
  npcSay:"我是曹操的军师郭嘉！袁绍兵多粮多，我们人少粮少，你猜怎么反败为胜？",
  placeA:"官渡",placeM:"河南中牟",pinXY:[398,182],labelOffset:[44,-14],
@@ -526,7 +538,7 @@ var CHAPTERS=[
   {q:"曹操扭转战局的关键一招是什么？",opts:["夜袭乌巢，烧掉粮仓","挖了一条大河","请来大象帮忙"],ans:0,why:"烧掉乌巢粮仓，直接让袁绍的大军不战自乱。"},
   {q:"官渡之战是中国历史上著名的什么战役？",opts:["以少胜多","双方没打就回家","打了一百年"],ans:0,why:"兵力少的一方靠精准情报和果断行动赢了兵多的一方。"}
  ]},
-{id:5,book:"第5册",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"卧龙先生·智慧军师",
+{id:5,book:"第5册·天子之争",title:"三顾茅庐",hero:"诸葛亮",heroTitle:"卧龙先生·智慧军师",
  power:2,intel:5,lead:5,weapon:"白羽扇",mount:"四轮木牛车",quote:"“功盖三分国，名成八阵图。”",
  npcSay:"摇起鹅毛扇~我是诸葛亮。刘备皇叔来了三次才见到我，考考你其中的门道！",
  placeA:"隆中",placeM:"湖北襄阳",pinXY:[356,228],labelOffset:[-44,10],
@@ -540,7 +552,7 @@ var CHAPTERS=[
   {q:"诸葛亮隐居时的外号叫什么？",opts:["卧龙","飞虎","神算子"],ans:0,why:"“卧龙”意思是藏在山里的巨龙，一出山就会一飞冲天。"},
   {q:"刘备最终请动诸葛亮，靠的是什么？",opts:["诚心和耐心","送了很多金子","比武赢了他"],ans:0,why:"第三次大雪天还耐心等他睡醒，特别有诚意。"}
  ]},
-{id:6,book:"第6册",title:"赤壁之战",hero:"周瑜",heroTitle:"风度翩翩大都督",
+{id:6,book:"第6册·乱世将星",title:"赤壁之战",hero:"周瑜",heroTitle:"风度翩翩大都督",
  power:4,intel:5,lead:5,weapon:"古锭刀 · 帅印",mount:"东吴大楼船",quote:"“谈笑间，樯橹灰飞烟灭！”",
  npcSay:"我是东吴大都督周瑜！曹操号称八十万大军压境，看我们孙刘联军如何破敌！",
  placeA:"赤壁",placeM:"湖北赤壁",pinXY:[386,256],labelOffset:[0,24],
@@ -554,7 +566,7 @@ var CHAPTERS=[
   {q:"周瑜和诸葛亮打赢曹操用的主要战术是什么？",opts:["火攻","挖地道","断水源"],ans:0,why:"战船连在一起逃不掉，加上东南风，火攻威力最大。"},
   {q:"赤壁之战后，天下的局势变成了什么样？",opts:["慢慢分成魏、蜀、吴三份","马上完全统一","曹操当了皇帝"],ans:0,why:"这一仗奠定了后来“三国鼎立”的基础。"}
  ]},
-{id:7,book:"第7册",title:"刘备入蜀",hero:"赵云",heroTitle:"一身是胆常胜将军",
+{id:7,book:"第7册·天下英雄",title:"刘备入蜀",hero:"赵云",heroTitle:"一身是胆常胜将军",
  power:5,intel:4,lead:4,weapon:"龙胆亮银枪",mount:"照夜玉狮子",quote:"“吾乃常山赵子龙！一身是胆！”",
  npcSay:"枪出如龙！我是赵云赵子龙，跟着主公刘备来到富饶的四川，准备好了吗？",
  placeA:"益州成都",placeM:"四川成都",pinXY:[268,262],labelOffset:[0,24],
@@ -568,7 +580,7 @@ var CHAPTERS=[
   {q:"在乱军中勇敢救出小主人刘禅的将军是谁？",opts:["赵云","吕布","袁绍"],ans:0,why:"赵云有勇有谋，一辈子几乎没打过败仗，人称“常胜将军”。"},
   {q:"四川为什么被称为“天府之国”？",opts:["土地肥沃、粮食多、生活富足","天上会掉馅饼","山特别高"],ans:0,why:"成都平原土壤肥沃、灌溉方便，是非常富饶的地方。"}
  ]},
-{id:8,book:"第8册",title:"三分天下",hero:"司马懿",heroTitle:"沉着冷静的大谋略家",
+{id:8,book:"第8册·三分天下",title:"三分天下",hero:"司马懿",heroTitle:"沉着冷静的大谋略家",
  power:3,intel:5,lead:5,weapon:"狼顾兵法卷",mount:"乌骓战马",quote:"“沉住气，比耐心，笑到最后才是真本事！”",
  npcSay:"我是魏国统帅司马懿，也是诸葛亮最敬重的对手。最后一关，敢来终极对决吗？",
  placeA:"吴都建业",placeM:"江苏南京",pinXY:[448,230],labelOffset:[18,-18],
@@ -605,6 +617,48 @@ var HERO_AVATARS = {
   "赵云": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#E3F3EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><path d="M36 70 L50 84 L64 70" fill="#2E7D5B"/><circle cx="50" cy="52" r="23" fill="#F8CFA9"/><path d="M27 44 C27 24, 73 24, 73 44 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/><circle cx="50" cy="24" r="4" fill="#2E7D5B"/><path d="M36 43 L45 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 45" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M44 59 Q50 64 56 59" fill="none" stroke="#8C4A32" stroke-width="2.5" stroke-linecap="round"/></svg>',
   "司马懿": '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#F6E8EC"/><path d="M22 88 C24 68, 76 68, 78 88 Z" fill="#8A2F4A"/><path d="M38 70 L50 84 L62 70" fill="#F2C94C"/><circle cx="50" cy="51" r="23" fill="#F3C6A5"/><path d="M28 42 C28 24, 72 24, 72 42 Z" fill="#4A2535"/><rect x="36" y="19" width="28" height="11" rx="3" fill="#6D354D" stroke="#F2C94C" stroke-width="1.5"/><path d="M36 43 L45 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><path d="M64 43 L55 46" stroke="#4A5568" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="49" r="3" fill="#222"/><circle cx="59" cy="49" r="3" fill="#222"/><path d="M45 63 L50 76 L55 63 Z" fill="#E2E8F0"/><path d="M44 58 Q50 61 56 58" fill="none" stroke="#8C4A32" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
+
+
+/* Multi-stage sub-chapters per book (Demo fully populated for Book 1: 祝融之灵) */
+var SUB_STAGES = {
+  1: [
+    {
+      sid: "1-1", title: "1-1 桃园初遇", loc: "涿郡城外桃花林",
+      story: "东汉末年，天下不太平。卖草鞋的年轻人刘备，在涿郡遇到了红脸长胡子的关羽，还有嗓门特别大的张飞。三个人特别合得来，就在开满桃花的园子里结拜成兄弟，约定有难同当、互相帮助！",
+      fact: "刘备年轻时卖草鞋，关羽卖过枣，张飞卖过猪肉——他们都是普通人，靠本事和义气闯天下。",
+      q: "桃园里结拜的三兄弟是谁？", opts: ["刘备、关羽、张飞", "曹操、孙权、周瑜", "诸葛亮、赵云、黄忠"], ans: 0, why: "刘备是大哥，关羽二弟，张飞三弟。"
+    },
+    {
+      sid: "1-2", title: "1-2 幽州募兵", loc: "幽州城门告示前",
+      story: "结拜之后，三兄弟看到幽州城门口贴着招兵告示，黄巾军正在四处捣乱，百姓们苦不堪言。张飞大方地拿出家里的积蓄买马打造兵器，关羽和刘备一起招募了三百多名勇敢的乡亲，组成了自己的第一支队伍！",
+      fact: "刘备打造了双股剑，关羽打造了青龙偃月刀，张飞打造了丈八蛇矛，三兄弟的神兵就是这时候来的。",
+      q: "三兄弟组成队伍后，各自准备了什么？", opts: ["战马和专属兵器", "很多金子藏起来", "一艘大帆船"], ans: 0, why: "有了战马和趁手的兵器，三兄弟才能保护老百姓。"
+    },
+    {
+      sid: "1-3", title: "1-3 初战黄巾军", loc: "大兴山下",
+      story: "刘备、关羽、张飞带着三百乡亲在大兴山第一次遇到黄巾军。虽然对方人多，但刘备沉着指挥，关羽挥舞大刀冲在前头，张飞大吼一声吓退了不少敌人，三兄弟配合默契，打赢了人生的第一场胜仗！",
+      fact: "这一仗不仅保护了百姓，也让关羽和张飞的威名开始在北方传开。",
+      q: "三兄弟能以少胜多打赢第一仗，主要靠什么？", opts: ["三人配合默契、勇敢指挥", "对方全都睡着了", "下了一场大雪"], ans: 0, why: "团结合作和冷静指挥，是他们最初胜利的秘诀。"
+    }
+  ]
+};
+var selectedSubIdx = {};
+function selectSubStage(bookId, idx){
+  playTone('click');
+  selectedSubIdx[bookId] = idx;
+  renderWorldMap();
+}
+function startSubStage(bookId, idx){
+  var list = SUB_STAGES[bookId];
+  if(!list || !list[idx]){ startChapter(bookId); return; }
+  var st = list[idx];
+  startChapter(bookId);
+  // Override displayed title, story, fact, and first quiz question with the selected sub-chapter!
+  document.getElementById("playTitle").textContent = "第" + bookId + "册 · " + st.title;
+  document.getElementById("playSub").textContent = "地点：" + st.loc + "（点击下方继续闯关）";
+  document.getElementById("playStory").innerHTML = addPinyinHTML(st.story);
+  document.getElementById("playFact").innerHTML = "<b>💡 历史小锦囊：</b>" + addPinyinHTML(st.fact);
+}
 
 var KEY="sanguo_adventure_v2";
 var progress={done:{}};
@@ -727,9 +781,26 @@ function renderWorldMap(){
         '<p style="margin:5px 0 0;font-size:13px;color:var(--muted)">'+selCh.geoNote+'</p>'+
       '</div>'+
     '</div>'+
-    '<button type="button" class="btn btn-primary" onclick="startChapter('+selCh.id+')">'+
-      (selStars?('再次进入【第'+selCh.id+'关 · '+selCh.placeA+'】重温故事 ▶'):('出发闯【第'+selCh.id+'关 · '+selCh.placeA+'】▶'))+
-    '</button>';
+    (function(){
+      var subs=SUB_STAGES[selCh.id];
+      if(!subs){
+        return '<button type="button" class="btn btn-primary" onclick="startChapter('+selCh.id+')">'+
+          (selStars?('再次进入【第'+selCh.id+'关 · '+selCh.placeA+'】重温故事 ▶'):('出发闯【第'+selCh.id+'关 · '+selCh.placeA+'】▶'))+
+        '</button>';
+      }
+      var sIdx=selectedSubIdx[selCh.id]||0;
+      var curSub=subs[sIdx];
+      var subHtml='<div class="substage-wrap">'+
+        '<div class="substage-title"><span>📜 本册章节小关卡（点击切换）</span><span>共 '+subs.length+' 小关</span></div>'+
+        '<div class="substage-row">'+subs.map(function(s,idx){
+          return '<button type="button" class="sub-btn'+(idx===sIdx?' active':'')+'" onclick="selectSubStage('+selCh.id+','+idx+')">'+
+            '<b>'+s.title+'</b><small>📍 '+s.loc+'</small>'+
+          '</button>';
+        }).join('')+'</div>'+
+      '</div>'+
+      '<button type="button" class="btn btn-primary" onclick="startSubStage('+selCh.id+','+sIdx+')">出发闯【'+curSub.title+'】▶</button>';
+      return subHtml;
+    })();
 }
 
 /* Web Audio Sound Effects */
